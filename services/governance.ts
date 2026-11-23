@@ -21,6 +21,9 @@ export async function setUserRole(id: string, role: StaffUser['role'], token: st
 export async function setUserStatus(id: string, status: 'ACTIVE' | 'SUSPENDED', token: string) {
   return dataOf(userSchema).parse(await request(`${users}/${id}/status`, { token, method: 'POST', body: { status: status.toLowerCase() } })).data;
 }
+export async function deleteUser(id: string, token: string) {
+  await request(`${users}/${id}`, { token, method: 'DELETE' });
+}
 export async function resendInvite(id: string, token: string) { await request(`${users}/${id}/invite/resend`, { token, method: 'POST' }); }
 
 const entrySchema = z.object({ id: z.string(), actorEmail: z.string().nullable(), action: z.string(), resourceType: z.string(), resourceId: z.string().nullable(),

@@ -23,6 +23,7 @@ export default function UsersFeature() {
   const [selected, setSelected] = useState<StaffUser | null>(null);
   const state = useResource((t, s) => listUsers(t, s, { q }), q);
   const replace = (u: StaffUser) => { state.setData((l) => l?.map((i) => (i.id === u.id ? u : i))); setSelected(u); };
+  const remove = (id: string) => { state.setData((l) => l?.filter((i) => i.id !== id)); setSelected(null); };
   return <>
     <PageHeader eyebrow="Governance" title="Users & roles" description="Every staff account signs in with a password plus a one-time code emailed to them." actions={<Button onClick={() => setInviting(true)}>Invite user</Button>} />
     <input type="search" aria-label="Search users" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} className={`${controlClass} mb-4 sm:w-72`} />
@@ -34,7 +35,7 @@ export default function UsersFeature() {
     ]} /> : <EmptyState title="No users found" />}</Async>
     <div className="mt-8"><PermissionMatrix /></div>
     <Invite open={inviting} onClose={() => setInviting(false)} onInvited={(u) => { state.setData((l) => [u, ...(l ?? [])]); setInviting(false); }} />
-    <Drawer open={!!selected} onClose={() => setSelected(null)} title={selected?.fullName ?? 'User'}>{selected && <UserActions user={selected} onChange={replace} />}</Drawer>
+    <Drawer open={!!selected} onClose={() => setSelected(null)} title={selected?.fullName ?? 'User'}>{selected && <UserActions user={selected} onChange={replace} onDelete={remove} />}</Drawer>
   </>;
 }
 
