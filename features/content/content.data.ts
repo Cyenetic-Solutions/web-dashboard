@@ -8,7 +8,10 @@ export function newDocument(kind: ContentKind): ContentInput {
       category: 'Research', tags: [], author: '', is_featured: false, seo_title: '', seo_description: '' } };
     case 'case-studies': return { ...base, kind, data: { title: 'New case study', tagline: '', cover_image: null, client_display_name: 'Approved moniker', is_anonymized: true,
       company_quote: '', company_overview: '', company_address: '', company_size: null, test_types: [], requirement_markdown: '',
-      requirement_points: [''], engagement_items: [], testimonials: [], reviews: [] } };
+      requirement_points: [''], engagement_items: [],
+      solution_markdown: '', tracks: [], clean_scans_markdown: '', scan_comparisons: [],
+      findings_summary: '', key_findings: [], result_markdown: '', remediations: [], business_outcomes: '',
+      testimonials: [], reviews: [] } };
     case 'reports': return { ...base, kind, data: { title: 'New report', description: 'Report description', category: 'Research', is_gated: true } };
     case 'team': return { ...base, kind, data: { title: 'Full name', designation: 'Role', bio: 'Biography', image_url: null, image_alt: '', linkedin_url: null,
       department: '', certifications: [], skills: [], links: [], show_on_site: true, sort_order: 0 } };

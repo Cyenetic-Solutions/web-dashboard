@@ -51,6 +51,31 @@ export const engagementItemSchema = z.object({ title: short(120), description: o
 /** External review or reference link. */
 export const reviewSchema = z.object({ name: short(120), url: https }).strict();
 export const companySizes = ['1-10', '11-50', '51-200', '201-1000', '1000+'] as const;
+/** Track or layer in solution architecture. */
+export const trackSchema = z.object({
+  title: short(120),
+  description: optional(500).default(''),
+  tags: list(short(50), 10).default([]),
+}).strict();
+/** Why automated scans came back clean comparison item. */
+export const scanComparisonSchema = z.object({
+  control: short(120),
+  automated_saw: short(500),
+  cyenetic_exploited: short(500),
+}).strict();
+/** Key finding item with technical root cause and exploitation path. */
+export const keyFindingSchema = z.object({
+  title: short(200),
+  severity: short(50),
+  cvss: optional(20).default(''),
+  root_cause: optional(2000).default(''),
+  exploitation_path: optional(2000).default(''),
+}).strict();
+/** Remediation benefit item. */
+export const remediationBenefitSchema = z.object({
+  title: short(120),
+  description: optional(500).default(''),
+}).strict();
 // Not strict: records saved with the earlier four-part outline load and drop the retired keys on the next save.
 const caseStudyFields = z.object({
   title: short(160), tagline: optional(200).default(''), cover_image: image,
@@ -64,6 +89,15 @@ const caseStudyFields = z.object({
     list(short(300), 10),
   ),
   engagement_items: list(engagementItemSchema, 10),
+  solution_markdown: optional(10000).default(''),
+  tracks: list(trackSchema, 10).default([]),
+  clean_scans_markdown: optional(10000).default(''),
+  scan_comparisons: list(scanComparisonSchema, 10).default([]),
+  findings_summary: optional(5000).default(''),
+  key_findings: list(keyFindingSchema, 20).default([]),
+  result_markdown: optional(10000).default(''),
+  remediations: list(remediationBenefitSchema, 10).default([]),
+  business_outcomes: optional(5000).default(''),
   testimonials: list(testimonialSchema, 4),
   reviews: list(reviewSchema, 4),
 });
