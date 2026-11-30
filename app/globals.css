@@ -193,7 +193,7 @@ dialog.cye-drawer::backdrop { background: rgba(0, 0, 0, .6); }
   to { transform: translateX(-50%); }
 }
 
-/* Cursor dimensions, easing, and difference blend are taken from index.html. */
+/* Themed vector arrow cursor geometry with explicit light/dark and vivid orange accents. */
 .cye-cursor { display: none; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html.cye-cursor-enabled,
@@ -204,33 +204,44 @@ dialog.cye-drawer::backdrop { background: rgba(0, 0, 0, .6); }
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 1700;
+    z-index: 10000;
     pointer-events: none;
-    mix-blend-mode: difference;
-  }
-  .cye-cursor-ring {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 36px;
-    height: 36px;
-    border: 1px solid #FFFFFF;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
     will-change: transform;
-    transition: width .3s cubic-bezier(.16, 1, .3, 1), height .3s cubic-bezier(.16, 1, .3, 1), background-color .3s cubic-bezier(.16, 1, .3, 1);
+    transition: opacity .15s ease;
   }
-  .cye-cursor-dot {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 4px;
-    background: #FFFFFF;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    will-change: transform;
+  .cye-cursor-arrow {
+    display: block;
+    width: 22px;
+    height: 22px;
+    transform-origin: 0 0;
+    transition: transform .18s cubic-bezier(.16, 1, .3, 1);
   }
-  .cye-cursor.is-active .cye-cursor-ring { width: 58px; height: 58px; background: #FFFFFF; }
-  .cye-cursor.is-down .cye-cursor-ring { width: 22px; height: 22px; }
+  .cye-cursor-arrow-path {
+    fill: #0A0A0A;
+    stroke: #FF5C00;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    transition: fill .18s, stroke .18s;
+  }
+  html[data-theme="light"] .cye-cursor-arrow-path {
+    fill: #FFFFFF;
+    stroke: #FF5C00;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  }
+  .cye-cursor.is-active .cye-cursor-arrow {
+    transform: scale(1.15);
+  }
+  .cye-cursor.is-active .cye-cursor-arrow-path {
+    fill: #FF5C00;
+    stroke: #FFFFFF;
+  }
+  html[data-theme="light"] .cye-cursor.is-active .cye-cursor-arrow-path {
+    fill: #FF5C00;
+    stroke: #0A0A0A;
+  }
+  .cye-cursor.is-down .cye-cursor-arrow {
+    transform: scale(0.9);
+  }
 }
