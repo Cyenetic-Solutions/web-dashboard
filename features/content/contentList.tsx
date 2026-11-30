@@ -47,8 +47,8 @@ function TitleCell({ r }: { r: ContentRecord }) {
   return <span className="flex min-w-0 items-center gap-3">
     {hasImage && <span className={`grid shrink-0 place-items-center overflow-hidden border border-line bg-surface-2 ${r.kind === 'team' ? 'size-10' : 'h-10 w-16'}`}>
       {image ? <img src={image.url} alt={image.alt} className="size-full object-cover" /> : <span aria-hidden="true" className="font-mono text-[10px] text-subtle">—</span>}</span>}
-    <span className="min-w-0">
-      <span className="block font-medium">{r.data.title}{r.kind === 'posts' && r.data.is_featured && <span className="ml-2 text-accent" aria-label="Featured">★</span>}</span>
+    <span className="min-w-0 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
+      <span className="block font-medium line-clamp-2">{r.data.title}{r.kind === 'posts' && r.data.is_featured && <span className="ml-2 text-accent" aria-label="Featured">★</span>}</span>
       {subtitle(r) && <span className="block truncate text-xs text-muted">{subtitle(r)}</span>}
     </span>
   </span>;
@@ -58,9 +58,9 @@ function TitleCell({ r }: { r: ContentRecord }) {
 export function columns(actions: (r: ContentRecord) => ReactNode): Column<ContentRecord>[] {
   return [
     { key: 'title', header: 'Title', primary: true, cell: (r) => <TitleCell r={r} /> },
-    { key: 'status', header: 'Status', cell: (r) => <Pill tone={statusTones[r.status]}>{label(r.status)}</Pill> },
-    { key: 'date', header: 'Date', mono: true, cell: (r) => r.kind === 'posts' && r.data.publish_date ? formatDate(`${r.data.publish_date}T12:00:00`) : formatDate(r.updatedAt, true) },
-    { key: 'version', header: 'Version', mono: true, hideOnMobile: true, cell: (r) => `v${r.version}` },
-    { key: 'action', header: 'Actions', cell: actions },
+    { key: 'status', header: 'Status', className: 'whitespace-nowrap', cell: (r) => <Pill tone={statusTones[r.status]}>{label(r.status)}</Pill> },
+    { key: 'date', header: 'Date', mono: true, className: 'whitespace-nowrap', cell: (r) => r.kind === 'posts' && r.data.publish_date ? formatDate(`${r.data.publish_date}T12:00:00`) : formatDate(r.updatedAt, true) },
+    { key: 'version', header: 'Version', mono: true, hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => `v${r.version}` },
+    { key: 'action', header: 'Actions', className: 'whitespace-nowrap text-right', cell: actions },
   ];
 }

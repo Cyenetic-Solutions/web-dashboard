@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import DataList from '@/components/ui/DataList';
@@ -10,7 +10,7 @@ import Tabs from '@/components/ui/Tabs';
 import { label } from '@/components/format';
 import { useAuth } from '@/providers/AuthProvider';
 import { useResource } from '@/providers/useResource';
-import { listContent, saveContent, type ContentRecord } from '@/services/api';
+import { deleteContent, listContent, saveContent, type ContentRecord } from '@/services/api';
 import { editorStatuses, statusSchema, type ContentInput, type ContentKind, type ContentStatus } from '@/services/content.schema';
 import { contentMeta, newDocument } from './content.data';
 import { columns, searchText } from './contentList';
@@ -31,12 +31,21 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
   const [deleting, setDeleting] = useState<ContentRecord | null>(null);
+  const [hardDeleting, setHardDeleting] = useState<ContentRecord | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone?: 'success' | 'danger' } | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const seq = useRef(0);
   const canEdit = can('content:write');
   const canPublish = can('content:publish');
   const editable = (r: ContentRecord) => canEdit && (canPublish || editorStatuses.includes(r.status));
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   async function save(input: ContentInput) {
     const saved = await call((token) => saveContent(input, token));
     state.setData((items) => [...(items ?? []).filter((item) => item.slug !== saved.slug), saved]);
@@ -52,10 +61,27 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
 
   async function remove(record: ContentRecord) {
     setBusy(true); setProblem('');
-    try { await save({ ...strip(record), status: 'archived' }); setDeleting(null); }
+    try {
+      await save({ ...strip(record), status: 'archived' });
+      setDeleting(null);
+      setToast({ message: `“${record.data.title}” moved to Archived.`, tone: 'success' });
+    }
     catch (err) { setProblem(err instanceof Error ? err.message : 'Delete failed'); }
     finally { setBusy(false); }
   }
+
+  async function permanentDelete(record: ContentRecord) {
+    setBusy(true); setProblem('');
+    try {
+      await call((token) => deleteContent(kind, record.slug, token));
+      state.setData((items) => (items ?? []).filter((item) => item.slug !== record.slug));
+      setHardDeleting(null);
+      setToast({ message: `“${record.data.title}” permanently deleted.`, tone: 'success' });
+    }
+    catch (err) { setProblem(err instanceof Error ? err.message : 'Delete failed'); }
+    finally { setBusy(false); }
+  }
+
   /** Swaps a team member with its neighbour, renumbering in steps of ten and saving only records whose position changed. */
   async function move(index: number, dir: -1 | 1) {
     const next = [...rows]; [next[index], next[index + dir]] = [next[index + dir], next[index]];
@@ -77,9 +103,11 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
 
   const actions = (r: ContentRecord) => {
     const index = rows.indexOf(r);
+    const isArchived = r.status === 'archived';
     return <span className="flex flex-wrap items-center gap-1">
       {editable(r) ? <Button size="sm" variant="secondary" onClick={() => open(strip(r), r.updatedAt)} aria-label={`Edit ${r.data.title}`}>Edit</Button> : <span className="text-xs text-subtle">Read only</span>}
-      {canPublish && r.status !== 'archived' && <Button size="sm" variant="danger" onClick={() => { setProblem(''); setDeleting(r); }} aria-label={`Delete ${r.data.title}`}>Delete</Button>}
+      {canPublish && !isArchived && <Button size="sm" variant="danger" onClick={() => { setProblem(''); setDeleting(r); }} aria-label={`Delete ${r.data.title}`}>Delete</Button>}
+      {canPublish && isArchived && <Button size="sm" variant="danger" onClick={() => { setProblem(''); setHardDeleting(r); }} aria-label={`Permanently delete ${r.data.title}`}>Delete</Button>}
       {reorderable && <>
         <Button size="sm" variant="ghost" disabled={busy || index === 0} onClick={() => void move(index, -1)} aria-label={`Move ${r.data.title} up`}>↑</Button>
         <Button size="sm" variant="ghost" disabled={busy || index === rows.length - 1} onClick={() => void move(index, 1)} aria-label={`Move ${r.data.title} down`}>↓</Button>
@@ -97,7 +125,7 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
         onKeyDown={(e) => { if (e.key === 'Escape') setQ(''); }} className={`${controlClass} md:w-72`} />
     </div>
     {kind === 'team' && canPublish && !reorderable && records.length > 1 && <p className="mb-3 text-xs text-muted">Clear the search and pick “All” to reorder team members.</p>}
-    {problem && !deleting && <p role="alert" className="mb-3 text-sm text-danger">{problem}</p>}
+    {problem && !deleting && !hardDeleting && <p role="alert" className="mb-3 text-sm text-danger">{problem}</p>}
     <Async state={state} module={meta.title}>{() => rows.length ? <DataList label={meta.title} rows={rows} rowKey={(r) => r.slug}
       onSelect={(r) => { if (editable(r)) open(strip(r), r.updatedAt); }} columns={columns(actions)} />
       : <EmptyState title={records.length ? 'No records match' : `No ${meta.title.toLowerCase()} yet`} action={canEdit && !records.length ? <Button onClick={() => open(newDocument(kind))}>Create the first {meta.singular}</Button> : undefined}>
@@ -107,5 +135,13 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
       onCancel={() => setDeleting(null)} onConfirm={() => { if (deleting) void remove(deleting); }}>
       <p><span className="font-medium text-ink">{deleting?.data.title}</span> will be removed from the public site and moved to Archived. Its version history and audit trail are kept, and you can restore it from the Archived tab by editing its status.</p>
     </ConfirmDialog>
+    <ConfirmDialog open={!!hardDeleting} title={`Permanently delete this ${meta.singular}?`} confirmLabel="Delete permanently" pending={busy} error={problem}
+      onCancel={() => setHardDeleting(null)} onConfirm={() => { if (hardDeleting) void permanentDelete(hardDeleting); }}>
+      <p><span className="font-medium text-ink">{hardDeleting?.data.title}</span> will be permanently removed from the database. This action cannot be undone.</p>
+    </ConfirmDialog>
+    {toast && <aside role="status" aria-live="polite" className="fixed bottom-6 right-6 z-50 flex max-w-md items-center justify-between gap-3 border border-line-strong bg-surface-2 px-4 py-3 text-sm shadow-2xl">
+      <span className="font-mono text-xs text-ink">{toast.message}</span>
+      <button type="button" onClick={() => setToast(null)} className="font-mono text-xs text-muted hover:text-ink" aria-label="Dismiss notification">✕</button>
+    </aside>}
   </>;
 }

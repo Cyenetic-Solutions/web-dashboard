@@ -47,6 +47,21 @@ export function contentRoutes(router, { store }) {
     return record;
   });
 
+  router.delete('/api/v1/admin/content/:kind/:slug', async (ctx) => {
+    const actor = ctx.actor();
+    requirePermission(actor, 'content:publish');
+    const { kind, slug } = ctx.params;
+    checkKind(kind);
+    const index = store.data.content.findIndex((r) => r.kind === kind && r.slug === slug);
+    if (index !== -1) {
+      const [removed] = store.data.content.splice(index, 1);
+      store.data.legacyAudit.push({ id: store.id(), actor: actor.user.email, action: 'CONTENT_DELETED', createdAt: new Date().toISOString(), record: removed });
+      appendAudit(store, { actorEmail: actor.user.email, actorName: actor.user.fullName, action: 'CONTENT_DELETED', resourceType: 'CONTENT', resourceId: `${kind}/${slug}`,
+        summary: `deleted ${kind}/${slug}`, ipAddress: clientIp(ctx.req), diff: { before: removed.data, after: null } });
+    }
+    return { success: true };
+  });
+
   router.get('/api/v1/admin/audit', async (ctx) => {
     requirePermission(ctx.actor(), 'audit:read');
     return [...store.data.legacyAudit].reverse();

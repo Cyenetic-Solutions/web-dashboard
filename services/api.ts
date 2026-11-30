@@ -34,6 +34,10 @@ export async function listContent(kind: string, token: string, signal?: AbortSig
 export async function saveContent(input: ContentInput, token: string) {
   return recordSchema.parse(await request(`/api/v1/admin/content/${input.kind}/${input.slug}`, { token, method: 'PUT', body: input }));
 }
+/** Permanently deletes a CMS document; requires Super Admin. */
+export async function deleteContent(kind: string, slug: string, token: string) {
+  return request(`/api/v1/admin/content/${encodeURIComponent(kind)}/${encodeURIComponent(slug)}`, { token, method: 'DELETE' });
+}
 /** Audit entries contain immutable CMS snapshots; only Super Admin can read them. */
 export async function listAudit(token: string, signal?: AbortSignal) {
   const schema = z.object({ id: z.string(), actor: z.string(), action: z.string(), createdAt: z.string(), record: recordSchema });

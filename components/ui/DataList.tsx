@@ -12,10 +12,10 @@ export default function DataList<T>({ rows, columns, rowKey, onSelect, label, st
   return <>
     <div className="hidden overflow-x-auto border border-line md:block">
       <table className="w-full border-collapse text-left text-sm" aria-label={label}>
-        <thead className="sticky top-0 bg-surface"><tr>{columns.map((c) => <th key={c.key} scope="col" className="cye-label whitespace-nowrap border-b border-line px-4 py-3 text-muted">{c.header}</th>)}</tr></thead>
+        <thead className="sticky top-0 bg-surface"><tr>{columns.map((c) => <th key={c.key} scope="col" className={`cye-label whitespace-nowrap border-b border-line px-4 py-3 text-muted ${c.className ?? ''}`}>{c.header}</th>)}</tr></thead>
         <tbody>{rows.map((row) => <tr key={rowKey(row)} className="border-b border-line last:border-0 hover:bg-surface-2">
           {columns.map((c, i) => <td key={c.key} className={`px-4 py-3 align-middle ${c.mono ? 'font-mono text-xs' : ''} ${c.className ?? ''}`}>
-            {i === 0 && onSelect ? <button type="button" onClick={() => onSelect(row)} className="text-left hover:text-accent-strong">{c.cell(row)}</button> : c.cell(row)}</td>)}
+            {i === 0 && onSelect ? <button type="button" onClick={() => onSelect(row)} className="w-full text-left hover:text-accent-strong">{c.cell(row)}</button> : c.cell(row)}</td>)}
         </tr>)}</tbody>
       </table>
     </div>

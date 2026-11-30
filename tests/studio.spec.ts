@@ -10,6 +10,11 @@ async function cms(page: Page, seed: Saved[] = []) {
   await mockApi(page, (method, path, body) => {
     const list = /^\/api\/v1\/admin\/content\/([a-z-]+)$/.exec(path);
     if (method === 'GET' && list) return { json: [...records.values()].filter((r) => r.kind === list[1]) };
+    const item = /^\/api\/v1\/admin\/content\/([a-z-]+)\/([^/]+)$/.exec(path);
+    if (method === 'DELETE' && item) {
+      records.delete(`${item[1]}/${item[2]}`);
+      return { json: { success: true } };
+    }
     if (method === 'PUT' && typeof body === 'object' && body !== null) {
       const input = body as Saved & { version: number };
       const saved = { ...input, version: input.version + 1, updatedAt: new Date().toISOString() };
@@ -60,6 +65,13 @@ test('blog posts are written with a cover, tags and Markdown, found by search an
   await expect(dialog).toBeHidden();
   expect(puts.at(-1)).toMatchObject({ slug: 'oauth-pitfalls', status: 'archived' });
   await expect(page.getByText('Archived', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'moved to Archived' })).toBeVisible();
+  await page.getByRole('button', { name: 'Permanently delete OAuth pitfalls in fintech APIs' }).filter({ visible: true }).click();
+  const hardDialog = page.getByRole('dialog', { name: 'Permanently delete this post?' });
+  await hardDialog.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(hardDialog).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'permanently deleted' })).toBeVisible();
+  await expect(page.getByText('OAuth pitfalls in fintech APIs')).toBeHidden();
 });
 
 test('case studies collect company details, requirement points, engagement, people and reviews', async ({ page }, testInfo) => {
