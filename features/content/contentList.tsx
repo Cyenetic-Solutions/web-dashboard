@@ -35,7 +35,7 @@ function thumb(r: ContentRecord) {
 function subtitle(r: ContentRecord) {
   switch (r.kind) {
     case 'posts': return [r.data.category, r.data.tags.slice(0, 3).map((t) => `#${t}`).join(' ')].filter(Boolean).join(' · ');
-    case 'case-studies': return [r.data.tagline, r.data.test_types.join(', ')].filter(Boolean).join(' · ');
+    case 'case-studies': return r.data.tagline || '';
     case 'team': return [r.data.designation, r.data.department, r.data.show_on_site ? '' : 'hidden from site'].filter(Boolean).join(' · ');
     default: return '';
   }

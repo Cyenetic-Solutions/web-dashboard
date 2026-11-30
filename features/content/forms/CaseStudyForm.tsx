@@ -48,7 +48,7 @@ export default function CaseStudyForm({ value, onChange, errors }: FormProps<'ca
         hint="Shown as a pull quote." />
       <Textarea label="Company overview" required rows={4} maxLength={2000} value={value.company_overview} onChange={(e) => set({ company_overview: e.target.value })} error={errors.company_overview} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input label="Address / HQ" maxLength={200} value={value.company_address} onChange={(e) => set({ company_address: e.target.value })} error={errors.company_address}
+        <Input label="Address" maxLength={200} value={value.company_address} onChange={(e) => set({ company_address: e.target.value })} error={errors.company_address}
           hint="City and country is usually enough." />
         <Select label="Company size" value={value.company_size ?? ''} onChange={(e) => set({ company_size: companySizes.find((s) => s === e.target.value) ?? null })}
           options={[{ value: '', label: 'Not specified' }, ...companySizes.map((s) => ({ value: s, label: `${s} employees` }))]} />
@@ -66,7 +66,7 @@ export default function CaseStudyForm({ value, onChange, errors }: FormProps<'ca
     {/* 3. Scope of the Engagement */}
     <Section id="cs-scope" n={3} title="3. Scope of the Engagement">
       <div>
-        <TagInput label="Attack surface & test types" max={12} value={value.test_types} onChange={(test_types) => set({ test_types })}
+        <TagInput label="Test type" max={12} value={value.test_types} onChange={(test_types) => set({ test_types })}
           hint="e.g. AWS Organizations, Amazon EKS, Lambda, S3 Vaults, API Gateway. Press Enter to add." />
         {errors.test_types && <p className="mt-1 text-xs text-danger">{errors.test_types}</p>}
       </div>

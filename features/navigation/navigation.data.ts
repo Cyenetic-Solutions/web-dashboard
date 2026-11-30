@@ -18,12 +18,6 @@ export const navigation: { group: string; items: NavItem[] }[] = [
     { href: '/crm/report-downloads', title: 'Report downloads', permission: 'crm:read', keywords: 'lead analytics' },
     { href: '/crm/newsletter', title: 'Newsletter', permission: 'crm:read', keywords: 'subscribers' },
   ] },
-  { group: 'War-Room', items: [
-    { href: '/ops/engagements', title: 'Engagements', permission: 'engagements:read', keywords: 'projects' },
-    { href: '/ops/findings', title: 'Findings', permission: 'findings:read', keywords: 'cvss vulnerabilities' },
-    { href: '/ops/retests', title: 'Retests', permission: 'findings:read', keywords: 'tickets' },
-    { href: '/ops/certificates', title: 'Certificates', permission: 'engagements:read', keywords: 'verify' },
-  ] },
   { group: 'Governance', items: [
     { href: '/governance/users', title: 'Users & roles', permission: 'users:manage', keywords: 'rbac invite' },
     { href: '/governance/audit-log', title: 'Audit log', permission: 'audit:read', keywords: 'trail integrity' },

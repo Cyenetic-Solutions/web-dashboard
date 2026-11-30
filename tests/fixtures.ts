@@ -32,6 +32,52 @@ export const fixtures: Record<string, unknown> = {
   '/api/v1/admin/findings': list([finding, { ...finding, id: 'f2', referenceCode: 'F-002', title: 'Missing rate limit on login', severity: 'MEDIUM', cvssScore: 5.3, status: 'IN_REMEDIATION', isVerified: false }]),
   '/api/v1/admin/findings/f1': { data: finding }, '/api/v1/admin/findings/f1/retests': list([]), '/api/v1/admin/retests': list([]), '/api/v1/admin/engagements/e1/deliverables': list([]),
   '/api/v1/admin/certificates': list([]), '/api/v1/admin/content/posts': [], '/api/v1/admin/media': list([]),
+  '/api/v1/admin/content/case-studies': [
+    {
+      id: 1, slug: 'core-banking', kind: 'case-studies', status: 'archived', version: 2, updatedAt: '2026-11-30T10:53:00Z',
+      data: {
+        title: 'Core Banking API & Transaction Engine Penetration Testing',
+        tagline: 'Zero-trust API security testing for high-volume banking transactions.',
+        test_types: ['Financial API Security', 'Business Logic Testing', 'Cloud Infrastructure'],
+        client_display_name: 'Regional Bank', company_address: 'Dhaka', company_size: '201-1000',
+        requirement_markdown: 'req', requirement_points: ['point 1'], engagement_items: [{ title: 'Item 1', description: 'Desc 1' }],
+        testimonials: [], reviews: []
+      }
+    },
+    {
+      id: 2, slug: 'telehealth', kind: 'case-studies', status: 'archived', version: 2, updatedAt: '2026-11-30T10:50:00Z',
+      data: {
+        title: 'Telehealth Portal & Protected Health Information Compliance Audit',
+        tagline: 'Protecting sensitive health records across distributed clinical workflows.',
+        test_types: ['Telehealth Web Application', 'HIPAA Compliance Review', 'Mobile Health App'],
+        client_display_name: 'Telehealth Provider', company_address: 'Dhaka', company_size: '51-200',
+        requirement_markdown: 'req', requirement_points: ['point 1'], engagement_items: [{ title: 'Item 1', description: 'Desc 1' }],
+        testimonials: [], reviews: []
+      }
+    },
+    {
+      id: 3, slug: 'aws-saas', kind: 'case-studies', status: 'published', version: 1, updatedAt: '2026-11-29T20:19:00Z',
+      data: {
+        title: 'Uncovering Cross-Tenant Data Exposure & IAM Privilege Escalation in a Multi-Account AWS SaaS Environment',
+        tagline: 'Cross-Tenant Cloud & API Exposure, Remediated.',
+        test_types: ['AWS Multi-Account', 'Amazon EKS', '18 Microservices', 'API Gateway'],
+        client_display_name: 'SaaS Platform', company_address: 'Dhaka', company_size: '201-1000',
+        requirement_markdown: 'req', requirement_points: ['point 1'], engagement_items: [{ title: 'Item 1', description: 'Desc 1' }],
+        testimonials: [], reviews: []
+      }
+    },
+    {
+      id: 4, slug: 'edtech', kind: 'case-studies', status: 'published', version: 4, updatedAt: '2026-11-24T22:38:00Z',
+      data: {
+        title: 'EdTech Platform Security Assessment',
+        tagline: 'Enhanced Security and Compliance for an EdTech Company',
+        test_types: ['Web App Pentest', 'Android Security Assessment', 'API Penetration Testing'],
+        client_display_name: 'EdTech', company_address: 'Dhaka', company_size: '51-200',
+        requirement_markdown: 'req', requirement_points: ['point 1'], engagement_items: [{ title: 'Item 1', description: 'Desc 1' }],
+        testimonials: [], reviews: []
+      }
+    }
+  ],
   '/api/v1/admin/report-leads': list([{ id: 'l1', fullName: 'Ava Chen', email: 'ava@northwind.example', companyName: 'Northwind', emailDomain: 'northwind.example', isCorporate: true, reportTitle: 'API Security Checklist', downloadedAt: day(2) }]),
   '/api/v1/admin/report-leads/domains': { data: [{ domain: 'northwind.example', leads: 1, lastDownload: day(2), reports: ['API Security Checklist'] }] },
   '/api/v1/admin/newsletter': list([{ id: 's1', email: 'reader@contoso.example', fullName: null, status: 'CONFIRMED', source: 'footer', tags: ['research'], subscribedAt: day(20), confirmedAt: day(20) }]),
