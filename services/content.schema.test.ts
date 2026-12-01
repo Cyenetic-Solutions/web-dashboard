@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { contentInput, isImageUrl, storedContent } from './content.schema';
 
 const caseStudy = (data: Record<string, unknown>) => ({ kind: 'case-studies', slug: 'fintech-app', status: 'draft', version: 1, data });
@@ -75,5 +75,26 @@ describe('isImageUrl', () => {
     expect(isImageUrl('http://evil.example/a.png')).toBe(false);
     expect(isImageUrl('http://localhost.evil.example/a.png')).toBe(false);
     expect(isImageUrl('javascript:alert(1)')).toBe(false);
+  });
+
+  it('normalizes local /files/public URLs to NEXT_PUBLIC_API_URL in production mode', async () => {
+    vi.resetModules();
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.cyenetic.com');
+    try {
+      const prodSchema = await import('./content.schema');
+      const parsed = prodSchema.contentInput.parse({
+        kind: 'posts', slug: 'oauth', status: 'draft', version: 0,
+        data: {
+          title: 'OAuth', summary: 'Summary', content_markdown: 'Body', category: 'Research', is_featured: false,
+          cover_image: { url: 'http://localhost:4000/files/public/51b8258a-658b-4e28-b42e-202f580db50b', alt: 'Cover' },
+        },
+      });
+      if (parsed.kind !== 'posts') throw new Error('Expected post');
+      expect(parsed.data.cover_image?.url).toBe('https://api.cyenetic.com/files/public/51b8258a-658b-4e28-b42e-202f580db50b');
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });

@@ -6,11 +6,20 @@ const optional = (max: number) => z.string().trim().max(max);
 const https = z.url().startsWith('https://', 'Use an https:// URL');
 /** The local dev API or MinIO (./run.sh) serves uploads from http://localhost; accepted only outside production builds. */
 const allowLoopbackHttp = process.env.NODE_ENV !== 'production';
+const localPublicFile = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/files\/public\/[a-zA-Z0-9_-]+)$/;
+/** Rewrites local `/files/public/<id>` URLs to the configured https API origin in production builds. */
+export function normalizeMediaUrl(value: unknown): unknown {
+  if (typeof value !== 'string' || allowLoopbackHttp) return value;
+  const match = localPublicFile.exec(value.trim());
+  if (!match?.[1]) return value;
+  const base = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
+  return /^https:\/\//i.test(base) ? `${base}${match[1]}` : value;
+}
 /** True for an https URL, or a loopback http URL during local development. */
 export function isImageUrl(url: string) {
   return /^https:\/\//i.test(url) || (allowLoopbackHttp && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url));
 }
-const imageUrl = z.url().refine(isImageUrl, 'Use an https:// URL');
+const imageUrl = z.preprocess(normalizeMediaUrl, z.url().refine(isImageUrl, 'Use an https:// URL'));
 export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens').max(100);
 export const kinds = [
   'services', 'posts', 'case-studies', 'reports', 'team',
@@ -41,7 +50,7 @@ const post = z.object({
   content_markdown: text, category: short(60), tags: list(tag, 10).refine(uniqueTags, 'Tags must be unique'),
   author: optional(120).default(''), is_featured: z.boolean(),
   seo_title: optional(70).default(''), seo_description: optional(160).default(''),
-  file_url: optional(500).default(''), video_url: optional(500).default(''),
+  file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), video_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''),
 }).strict();
 
 const testimonialPhoto = z.preprocess(
@@ -134,7 +143,7 @@ const caseStudy = caseStudyFields.superRefine((data, ctx) => {
 
 const report = z.object({
   title: text, description: text, category: text, is_gated: z.boolean(),
-  file_url: optional(500).default(''), cover_image: image,
+  file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), cover_image: image,
 }).strict();
 /** Extra profile link such as GitHub or a personal site. */
 export const profileLinkSchema = z.object({ label: short(40), url: https }).strict();
