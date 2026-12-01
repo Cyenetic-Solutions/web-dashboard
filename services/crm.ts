@@ -5,12 +5,21 @@ import { dataOf, listOf, query, request } from './http';
 export const inquiryStatuses = ['NEW', 'SCOPING_CALL', 'RFP_REVIEW', 'PROPOSAL_SENT', 'RETAINER_WON', 'LOST'] as const;
 export type InquiryStatus = (typeof inquiryStatuses)[number];
 const money = z.union([z.number(), z.string()]).nullable().optional();
+const normalizeSource = z.preprocess((v) => {
+  if (typeof v !== 'string') return v;
+  const upper = v.toUpperCase();
+  return upper === 'CONTACT' ? 'CONTACT_FORM' : upper;
+}, z.enum(['CONTACT_FORM', 'ESTIMATOR', 'MANUAL']));
+const normalizeStatus = z.preprocess(
+  (v) => (typeof v === 'string' ? v.toUpperCase() : v),
+  z.enum(inquiryStatuses),
+);
 export const inquirySchema = z.object({
   id: z.string(), fullName: z.string(), workEmail: z.string(), phone: z.string().nullable().optional(), company: z.string().nullable().optional(),
   sector: z.string().nullable().optional(), serviceType: z.string().nullable().optional(), serviceDomain: z.string().nullable().optional(),
   targetEnvironment: z.string().nullable().optional(), scopeDetails: z.string().nullable().optional(), estimatorPayload: z.record(z.string(), z.unknown()).nullable().optional(),
   budgetRange: z.string().nullable().optional(), desiredStartDate: z.string().nullable().optional(), preferredContact: z.string().nullable().optional(),
-  source: z.enum(['CONTACT_FORM', 'ESTIMATOR', 'MANUAL']), status: z.enum(inquiryStatuses), kanbanPosition: z.number(),
+  source: normalizeSource, status: normalizeStatus, kanbanPosition: z.number(),
   dealValue: money, currency: z.string().nullable().optional(), lostReason: z.string().nullable().optional(),
   assignedTo: z.object({ id: z.string(), fullName: z.string() }).nullable().optional(), convertedEngagementId: z.string().nullable().optional(), createdAt: z.string(),
 });
@@ -22,11 +31,12 @@ const base = '/api/v1/admin/inquiries';
 
 /** All open-board inquiries grouped by status. */
 export async function loadBoard(token: string, signal: AbortSignal) {
-  return dataOf(z.record(z.string(), z.array(inquirySchema))).parse(await request(`${base}/board`, { token, signal })).data;
+  const raw = dataOf(z.record(z.string(), z.array(inquirySchema))).parse(await request(`${base}/board`, { token, signal })).data;
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k.toUpperCase(), v]));
 }
 /** Persists a Kanban move; LOST requires a reason (validated again by the API). */
 export async function moveInquiry(id: string, status: InquiryStatus, position: number, token: string, lostReason?: string) {
-  return dataOf(inquirySchema).parse(await request(`${base}/${id}/move`, { token, method: 'POST', body: { status, position, lostReason } })).data;
+  return dataOf(inquirySchema).parse(await request(`${base}/${id}/move`, { token, method: 'POST', body: { status: status.toLowerCase(), position, lostReason } })).data;
 }
 /** Manual inquiry entry (source MANUAL). */
 export async function createInquiry(input: { fullName: string; workEmail: string; company?: string; scopeDetails?: string }, token: string) {

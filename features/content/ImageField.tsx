@@ -12,12 +12,16 @@ import { isImageUrl, type ImageRef } from '@/services/content.schema';
 const types = ['image/jpeg', 'image/png', 'image/webp'];
 /** Client-side size ceiling; the API re-checks type (magic bytes) and size. */
 export const maxImageBytes = 5 * 1024 * 1024;
+/** Client-side PDF size ceiling matching the API's report-pdf limit. */
+export const maxPdfBytes = 50 * 1024 * 1024;
 
 type Purpose = (typeof purposes)[number];
 type Uploader = (file: File, purpose: Purpose) => Promise<UploadedImage>;
+type PdfUploader = (file: File, onProgress: (fraction: number) => void) => Promise<string>;
 const UploadContext = createContext<Uploader>(async () => { throw new Error('Image upload is not available here. Paste an https image URL instead.'); });
+const PdfUploadContext = createContext<PdfUploader>(async () => { throw new Error('PDF upload is not available here. Paste a public PDF URL instead.'); });
 
-/** Supplies the signed-in media uploader to every image control in the content editors. */
+/** Supplies the signed-in media uploader to every image and PDF control in the content editors. */
 export function ImageUploadProvider({ children }: { children: ReactNode }) {
   const { call } = useAuth();
   const upload = useCallback<Uploader>(async (file, purpose) => {
@@ -30,7 +34,21 @@ export function ImageUploadProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   }, [call]);
-  return <UploadContext.Provider value={upload}>{children}</UploadContext.Provider>;
+  const uploadPdf = useCallback<PdfUploader>(async (file, onProgress) => {
+    try {
+      const asset = await call((token) => uploadMedia(file, 'report-pdf', token, onProgress));
+      if (!asset.url) throw new Error('The API stored the PDF but returned no public URL.');
+      return asset.url;
+    } catch (error) {
+      if (error instanceof ApiError && (error.unavailable || error.status === 0)) throw new Error('PDF upload is not connected to the API yet. Paste a public PDF URL instead.');
+      throw error;
+    }
+  }, [call]);
+  return (
+    <UploadContext.Provider value={upload}>
+      <PdfUploadContext.Provider value={uploadPdf}>{children}</PdfUploadContext.Provider>
+    </UploadContext.Provider>
+  );
 }
 
 /** Validates type and size, then uploads a public image and returns its URL; refuses anything the API cannot serve publicly. */
@@ -40,6 +58,17 @@ export function useImageUpload(purpose: Purpose, maxBytes = maxImageBytes) {
     if (!types.includes(file.type)) throw new Error('Use a JPG, PNG or WebP image.');
     if (file.size > maxBytes) throw new Error(`Images must be ${Math.round(maxBytes / 1048576)} MB or smaller.`);
     return upload(file, purpose);
+  };
+}
+
+/** Validates PDF type and size, then uploads it to the public report-pdf bucket and returns its URL. */
+export function usePdfUpload(maxBytes = maxPdfBytes) {
+  const upload = useContext(PdfUploadContext);
+  return async (file: File, onProgress: (fraction: number) => void = () => undefined): Promise<string> => {
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) throw new Error('Use a PDF file (.pdf).');
+    if (file.size > maxBytes) throw new Error(`PDFs must be ${Math.round(maxBytes / 1048576)} MB or smaller.`);
+    return upload(file, onProgress);
   };
 }
 
