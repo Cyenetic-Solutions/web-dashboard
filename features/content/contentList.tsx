@@ -15,7 +15,12 @@ export const statusTones: Record<ContentStatus, Tone> = {
 export function searchText(r: ContentRecord) {
   const parts: (string | null | undefined)[] = [r.data.title, r.slug];
   switch (r.kind) {
-    case 'posts': parts.push(r.data.summary, r.data.category, r.data.author, ...r.data.tags); break;
+    case 'posts':
+    case 'cyber-news':
+    case 'handbooks':
+    case 'whitepapers':
+    case 'webinars':
+    case 'methodology': parts.push(r.data.summary, r.data.category, r.data.author, ...r.data.tags); break;
     case 'case-studies': parts.push(r.data.tagline, r.data.client_display_name, r.data.company_address, ...r.data.test_types, ...r.data.engagement_items.map((e) => e.title)); break;
     case 'team': parts.push(r.data.designation, r.data.department, ...r.data.skills, ...r.data.certifications); break;
     case 'services': parts.push(r.data.description, ...r.data.subDomains.map((s) => s.title)); break;
@@ -26,16 +31,22 @@ export function searchText(r: ContentRecord) {
 
 /** Thumbnail URL and alt text for kinds that carry an image. */
 function thumb(r: ContentRecord) {
-  if (r.kind === 'posts' || r.kind === 'case-studies') return r.data.cover_image;
   if (r.kind === 'team' && r.data.image_url) return { url: r.data.image_url, alt: r.data.image_alt };
+  if ('cover_image' in r.data) return r.data.cover_image;
   return null;
 }
 
 /** Secondary line under the title. */
 function subtitle(r: ContentRecord) {
   switch (r.kind) {
-    case 'posts': return [r.data.category, r.data.tags.slice(0, 3).map((t) => `#${t}`).join(' ')].filter(Boolean).join(' · ');
+    case 'posts':
+    case 'cyber-news':
+    case 'handbooks':
+    case 'whitepapers':
+    case 'webinars':
+    case 'methodology': return [r.data.category, r.data.tags.slice(0, 3).map((t) => `#${t}`).join(' ')].filter(Boolean).join(' · ');
     case 'case-studies': return r.data.tagline || '';
+    case 'reports': return [r.data.category, r.data.file_url ? 'PDF deliverable' : 'No PDF attached', r.data.is_gated ? 'Email-gated' : 'Public download'].filter(Boolean).join(' · ');
     case 'team': return [r.data.designation, r.data.department, r.data.show_on_site ? '' : 'hidden from site'].filter(Boolean).join(' · ');
     default: return '';
   }
@@ -43,13 +54,31 @@ function subtitle(r: ContentRecord) {
 
 function TitleCell({ r }: { r: ContentRecord }) {
   const image = thumb(r);
-  const hasImage = r.kind === 'posts' || r.kind === 'case-studies' || r.kind === 'team';
+  const hasImage = r.kind !== 'services';
+  const isFeatured = 'is_featured' in r.data && r.data.is_featured;
   return <span className="flex min-w-0 items-center gap-3">
-    {hasImage && <span className={`grid shrink-0 place-items-center overflow-hidden border border-line bg-surface-2 ${r.kind === 'team' ? 'size-10' : 'h-10 w-16'}`}>
+    {r.kind === 'reports' ? (
+      <span className="grid shrink-0 place-items-center h-10 w-16 border border-line bg-surface-2 font-mono text-[11px] font-bold text-accent uppercase">
+        PDF
+      </span>
+    ) : hasImage && <span className={`grid shrink-0 place-items-center overflow-hidden border border-line bg-surface-2 ${r.kind === 'team' ? 'size-10' : 'h-10 w-16'}`}>
       {image ? <img src={image.url} alt={image.alt} className="size-full object-cover" /> : <span aria-hidden="true" className="font-mono text-[10px] text-subtle">—</span>}</span>}
     <span className="min-w-0 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
-      <span className="block font-medium line-clamp-2">{r.data.title}{r.kind === 'posts' && r.data.is_featured && <span className="ml-2 text-accent" aria-label="Featured">★</span>}</span>
-      {subtitle(r) && <span className="block truncate text-xs text-muted">{subtitle(r)}</span>}
+      <span className="block font-medium line-clamp-2">{r.data.title}{isFeatured && <span className="ml-2 text-accent" aria-label="Featured">★</span>}</span>
+      <span className="flex items-center gap-2 truncate text-xs text-muted">
+        <span>{subtitle(r)}</span>
+        {r.kind === 'reports' && r.data.file_url && (
+          <a
+            href={r.data.file_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[11px] text-accent underline hover:opacity-80"
+            onClick={(e) => e.stopPropagation()}
+          >
+            Open PDF ↗
+          </a>
+        )}
+      </span>
     </span>
   </span>;
 }
@@ -59,7 +88,7 @@ export function columns(actions: (r: ContentRecord) => ReactNode): Column<Conten
   return [
     { key: 'title', header: 'Title', primary: true, cell: (r) => <TitleCell r={r} /> },
     { key: 'status', header: 'Status', className: 'whitespace-nowrap', cell: (r) => <Pill tone={statusTones[r.status]}>{label(r.status)}</Pill> },
-    { key: 'date', header: 'Date', mono: true, className: 'whitespace-nowrap', cell: (r) => r.kind === 'posts' && r.data.publish_date ? formatDate(`${r.data.publish_date}T12:00:00`) : formatDate(r.updatedAt, true) },
+    { key: 'date', header: 'Date', mono: true, className: 'whitespace-nowrap', cell: (r) => 'publish_date' in r.data && r.data.publish_date ? formatDate(`${r.data.publish_date}T12:00:00`) : formatDate(r.updatedAt, true) },
     { key: 'version', header: 'Version', mono: true, hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => `v${r.version}` },
     { key: 'action', header: 'Actions', className: 'whitespace-nowrap text-right', cell: actions },
   ];

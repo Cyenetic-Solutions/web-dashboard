@@ -12,7 +12,10 @@ export function isImageUrl(url: string) {
 }
 const imageUrl = z.url().refine(isImageUrl, 'Use an https:// URL');
 export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens').max(100);
-export const kinds = ['services', 'posts', 'case-studies', 'reports', 'team'] as const;
+export const kinds = [
+  'services', 'posts', 'case-studies', 'reports', 'team',
+  'cyber-news', 'handbooks', 'whitepapers', 'webinars', 'methodology',
+] as const;
 export const kindSchema = z.enum(kinds);
 /** Workflow states. `on_hold` and `approved` are editorial states that stay hidden from the public site like drafts. */
 export const statusSchema = z.enum(['draft', 'in_review', 'on_hold', 'approved', 'scheduled', 'published', 'archived']);
@@ -38,6 +41,7 @@ const post = z.object({
   content_markdown: text, category: short(60), tags: list(tag, 10).refine(uniqueTags, 'Tags must be unique'),
   author: optional(120).default(''), is_featured: z.boolean(),
   seo_title: optional(70).default(''), seo_description: optional(160).default(''),
+  file_url: optional(500).default(''), video_url: optional(500).default(''),
 }).strict();
 
 const testimonialPhoto = z.preprocess(
@@ -76,6 +80,20 @@ export const remediationBenefitSchema = z.object({
   title: short(120),
   description: optional(500).default(''),
 }).strict();
+/** Category metric item for issues by category graph. */
+export const categoryMetricSchema = z.object({
+  category: short(100),
+  count: z.number().int().min(0).default(0),
+  color: short(50).default('#2563EB'),
+}).strict();
+/** 5 fixed severity levels distribution. */
+export const severityDistributionSchema = z.object({
+  critical: z.number().int().min(0).default(0),
+  high: z.number().int().min(0).default(0),
+  medium: z.number().int().min(0).default(0),
+  low: z.number().int().min(0).default(0),
+  informative: z.number().int().min(0).default(0),
+}).strict();
 // Not strict: records saved with the earlier four-part outline load and drop the retired keys on the next save.
 const caseStudyFields = z.object({
   title: short(160), tagline: optional(200).default(''), cover_image: image,
@@ -95,6 +113,10 @@ const caseStudyFields = z.object({
   scan_comparisons: list(scanComparisonSchema, 10).default([]),
   findings_summary: optional(5000).default(''),
   key_findings: list(keyFindingSchema, 20).default([]),
+  category_metrics: list(categoryMetricSchema, 30).default([]),
+  severity_distribution: severityDistributionSchema.default({
+    critical: 0, high: 0, medium: 0, low: 0, informative: 0,
+  }),
   result_markdown: optional(10000).default(''),
   remediations: list(remediationBenefitSchema, 10).default([]),
   business_outcomes: optional(5000).default(''),
@@ -110,7 +132,10 @@ const caseStudy = caseStudyFields.superRefine((data, ctx) => {
   need(data.engagement_items.length > 0, 'engagement_items', 'Add at least one engagement item');
 });
 
-const report = z.object({ title: text, description: text, category: text, is_gated: z.boolean() }).strict();
+const report = z.object({
+  title: text, description: text, category: text, is_gated: z.boolean(),
+  file_url: optional(500).default(''), cover_image: image,
+}).strict();
 /** Extra profile link such as GitHub or a personal site. */
 export const profileLinkSchema = z.object({ label: short(40), url: https }).strict();
 const team = z.object({
@@ -128,6 +153,11 @@ const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminate
   z.object({ ...base, kind: z.literal('case-studies'), data: caseStudyData }).strict(),
   z.object({ ...base, kind: z.literal('reports'), data: report }).strict(),
   z.object({ ...base, kind: z.literal('team'), data: team }).strict(),
+  z.object({ ...base, kind: z.literal('cyber-news'), data: post }).strict(),
+  z.object({ ...base, kind: z.literal('handbooks'), data: post }).strict(),
+  z.object({ ...base, kind: z.literal('whitepapers'), data: post }).strict(),
+  z.object({ ...base, kind: z.literal('webinars'), data: post }).strict(),
+  z.object({ ...base, kind: z.literal('methodology'), data: post }).strict(),
 ]).refine((item) => item.kind !== 'services' || item.slug === item.data.slug, 'Domain slug must match record slug');
 export const contentInput = documentSchema(caseStudy);
 /**

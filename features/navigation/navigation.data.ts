@@ -8,10 +8,15 @@ export const navigation: { group: string; items: NavItem[] }[] = [
   { group: 'Content Studio', items: [
     { href: '/content/posts', title: 'Blog', permission: 'content:read', keywords: 'blog posts articles advisories' },
     { href: '/content/case-studies', title: 'Case studies', permission: 'content:read' },
-    { href: '/content/reports', title: 'Reports & insights', permission: 'content:read', keywords: 'whitepapers pdf' },
     { href: '/content/team', title: 'Team', permission: 'content:read', keywords: 'people profiles' },
     { href: '/content/services', title: 'Service domains', permission: 'content:read', keywords: 'catalog subdomains' },
     { href: '/content/media', title: 'Media library', permission: 'content:read', keywords: 'uploads images' },
+    { href: '/content/cyber-news', title: 'Cyber News', permission: 'content:read', keywords: 'cybersecurity news cve advisories' },
+    { href: '/content/reports', title: 'Sample Reports', permission: 'content:read', keywords: 'sample pentest reports deliverables pdf' },
+    { href: '/content/handbooks', title: 'Handbooks', permission: 'content:read', keywords: 'hardening guides checklists handbooks' },
+    { href: '/content/whitepapers', title: 'Whitepapers', permission: 'content:read', keywords: 'research whitepapers zero trust' },
+    { href: '/content/methodology', title: 'Methodology', permission: 'content:read', keywords: 'framework ptes owasp nist' },
+    { href: '/content/webinars', title: 'Webinars', permission: 'content:read', keywords: 'recordings threat briefings tech talks' },
   ] },
   { group: 'Growth & CRM', items: [
     { href: '/crm/inquiries', title: 'Inquiries', permission: 'crm:read', keywords: 'kanban pipeline leads' },

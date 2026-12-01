@@ -8,7 +8,12 @@ import TeamForm from './forms/TeamForm';
 /** Selects the product form for a content kind while keeping the discriminated union intact. */
 export default function KindForm({ input, onChange, errors }: { input: ContentInput; onChange: (input: ContentInput) => void; errors: Record<string, string> }) {
   switch (input.kind) {
-    case 'posts': return <PostForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
+    case 'posts':
+    case 'cyber-news':
+    case 'handbooks':
+    case 'whitepapers':
+    case 'webinars':
+    case 'methodology': return <PostForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'case-studies': return <CaseStudyForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'reports': return <ReportForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'team': return <TeamForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;

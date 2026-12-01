@@ -5,6 +5,7 @@ import { companySizes } from '@/services/content.schema';
 import ImageField from '../ImageField';
 import CaseStudyPeople from './CaseStudyPeople';
 import Section from './Section';
+import CaseStudyGraphsEditor from './CaseStudyGraphsEditor';
 import {
   CaseStudyEngagement,
   CaseStudyRequirements,
@@ -91,6 +92,7 @@ export default function CaseStudyForm({ value, onChange, errors }: FormProps<'ca
     <Section id="cs-findings" n={6} title="6. Key Findings">
       <Textarea label="Findings summary" rows={3} maxLength={2000} value={value.findings_summary ?? ''} onChange={(e) => set({ findings_summary: e.target.value })}
         error={errors.findings_summary} hint="Summary of total vulnerabilities discovered and triage." />
+      <CaseStudyGraphsEditor value={value} set={set} errors={errors} />
       <CaseStudyKeyFindings value={value} set={set} errors={errors} />
     </Section>
 

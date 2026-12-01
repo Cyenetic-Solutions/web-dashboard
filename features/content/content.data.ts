@@ -5,16 +5,35 @@ export function newDocument(kind: ContentKind): ContentInput {
   switch (kind) {
     case 'services': return { ...base, kind, data: { slug: 'new-record', title: 'New domain', description: 'Describe this domain', standards: ['PTES'], subDomains: [] } };
     case 'posts': return { ...base, kind, data: { title: 'New article', summary: 'Article subtitle', cover_image: null, publish_date: null, content_markdown: 'Write the article here',
-      category: 'Research', tags: [], author: '', is_featured: false, seo_title: '', seo_description: '' } };
+      category: 'Research', tags: [], author: '', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'case-studies': return { ...base, kind, data: { title: 'New case study', tagline: '', cover_image: null, client_display_name: 'Approved moniker', is_anonymized: true,
       company_quote: '', company_overview: '', company_address: '', company_size: null, test_types: [], requirement_markdown: '',
       requirement_points: [''], engagement_items: [],
       solution_markdown: '', tracks: [], clean_scans_markdown: '', scan_comparisons: [],
-      findings_summary: '', key_findings: [], result_markdown: '', remediations: [], business_outcomes: '',
+      findings_summary: '', key_findings: [],
+      category_metrics: [
+        { category: 'Access Control', count: 2, color: '#2563EB' },
+        { category: 'File Upload & XML', count: 2, color: '#DC2626' },
+        { category: 'XSS Injection', count: 2, color: '#9333EA' },
+        { category: 'Input & Schema Validation', count: 3, color: '#D97706' },
+        { category: 'Information Disclosure', count: 1, color: '#0D9488' },
+      ],
+      severity_distribution: { critical: 1, high: 3, medium: 3, low: 1, informative: 2 },
+      result_markdown: '', remediations: [], business_outcomes: '',
       testimonials: [], reviews: [] } };
-    case 'reports': return { ...base, kind, data: { title: 'New report', description: 'Report description', category: 'Research', is_gated: true } };
+    case 'reports': return { ...base, kind, data: { title: 'New sample report', description: 'Sample pentest report overview', category: 'Sample Pentest Report', is_gated: false, file_url: 'https://www.offsec.com/reports/sample-penetration-testing-report.pdf', cover_image: null } };
     case 'team': return { ...base, kind, data: { title: 'Full name', designation: 'Role', bio: 'Biography', image_url: null, image_alt: '', linkedin_url: null,
       department: '', certifications: [], skills: [], links: [], show_on_site: true, sort_order: 0 } };
+    case 'cyber-news': return { ...base, kind, data: { title: 'New cyber news', summary: 'News summary', cover_image: null, publish_date: null, content_markdown: 'Write the advisory or report here',
+      category: 'Vulnerability Advisory', tags: [], author: 'Threat Intelligence Lab', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
+    case 'handbooks': return { ...base, kind, data: { title: 'New handbook', summary: 'Engineering handbook summary', cover_image: null, publish_date: null, content_markdown: 'Write handbook content here',
+      category: 'Hardening Guide', tags: [], author: 'Cyenetic Research & Advisory', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
+    case 'whitepapers': return { ...base, kind, data: { title: 'New whitepaper', summary: 'Technical research summary', cover_image: null, publish_date: null, content_markdown: 'Write whitepaper content here',
+      category: 'Zero Trust Research', tags: [], author: 'Principal Security Architect', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
+    case 'webinars': return { ...base, kind, data: { title: 'New webinar', summary: 'Recorded threat briefing overview', cover_image: null, publish_date: null, content_markdown: 'Webinar overview & notes',
+      category: 'Threat Briefing', tags: [], author: 'Red Team Operations', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
+    case 'methodology': return { ...base, kind, data: { title: 'New methodology module', summary: 'Offensive framework module', cover_image: null, publish_date: null, content_markdown: 'Methodology phases and testing rules',
+      category: 'Testing Framework', tags: [], author: 'Cyenetic Operations Team', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
   }
 }
 
@@ -22,7 +41,12 @@ export function newDocument(kind: ContentKind): ContentInput {
 export const contentMeta: Record<ContentKind, { title: string; singular: string; description: string }> = {
   posts: { title: 'Blog', singular: 'post', description: 'Articles, writeups and advisories. At most two published posts can be featured.' },
   'case-studies': { title: 'Case studies', singular: 'case study', description: 'Client stories: company profile, requirements, engagement, person quotes and review links.' },
-  reports: { title: 'Reports & insights', singular: 'report', description: 'Whitepapers, pentest guides and checklists with download gates.' },
+  reports: { title: 'Sample Reports', singular: 'sample report', description: 'Deliverable samples, pentest reports and anonymized client packages.' },
   team: { title: 'Team', singular: 'team member', description: 'Profiles shown on the public site, in the order listed here.' },
   services: { title: 'Service domains', singular: 'domain', description: 'Editable service catalog. Domains and sub-domains are records, so no fixed count and no deploy is needed.' },
+  'cyber-news': { title: 'Cyber News', singular: 'news article', description: 'Vulnerability advisories, breach reports and zero-day alerts.' },
+  handbooks: { title: 'Handbooks', singular: 'handbook', description: 'Actionable hardening guides, engineering checklists and playbooks.' },
+  whitepapers: { title: 'Whitepapers', singular: 'whitepaper', description: 'Authoritative research papers on zero-trust and attack heuristics.' },
+  methodology: { title: 'Methodology', singular: 'methodology', description: 'Testing frameworks aligning OWASP ASVS, PTES, and NIST guidelines.' },
+  webinars: { title: 'Webinars', singular: 'webinar', description: 'Recorded technical threat briefings and live exploit demonstrations.' },
 };

@@ -25,7 +25,13 @@ export default function PostForm({ value, onChange, errors }: FormProps<'posts'>
       <Input label="Publish date" type="date" value={value.publish_date ?? ''} onChange={(e) => set({ publish_date: e.target.value || null })} error={errors.publish_date}
         hint="Date shown on the article." />
       <Input label="Author" maxLength={120} value={value.author} onChange={(e) => set({ author: e.target.value })} error={errors.author} hint="Name shown in the byline." />
-      <div className="border border-line bg-surface-2 px-3"><Switch label="Featured" hint="Shown in the blog hero. At most two published posts can be featured." checked={value.is_featured} onChange={(is_featured) => set({ is_featured })} /></div>
+      <div className="border border-line bg-surface-2 px-3"><Switch label="Featured" hint="Shown in hero. At most two published posts can be featured." checked={value.is_featured} onChange={(is_featured) => set({ is_featured })} /></div>
+    </div>
+    <div className="grid gap-5 sm:grid-cols-2">
+      <Input label="Download / Asset URL" maxLength={500} value={value.file_url ?? ''} onChange={(e) => set({ file_url: e.target.value })} error={errors.file_url}
+        hint="Optional link to downloadable PDF, handbook, or whitepaper asset." />
+      <Input label="Video / Webinar URL" maxLength={500} value={value.video_url ?? ''} onChange={(e) => set({ video_url: e.target.value })} error={errors.video_url}
+        hint="Optional link to YouTube / Vimeo recording for webinars." />
     </div>
     <div>
       <TagInput label="Tags" max={10} value={value.tags} onChange={(tags) => set({ tags: tags.map((t) => t.toLowerCase()) })} hint="Up to 10. Press Enter or comma to add." />
