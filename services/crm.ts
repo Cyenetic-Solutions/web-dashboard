@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dataOf, listOf, query, request } from './http';
+import { ApiError, dataOf, listOf, parseDataOrBare, query, request } from './http';
 
 /** Kanban stages in pipeline order. */
 export const inquiryStatuses = ['NEW', 'SCOPING_CALL', 'RFP_REVIEW', 'PROPOSAL_SENT', 'RETAINER_WON', 'LOST'] as const;
@@ -77,17 +77,41 @@ export async function loadLeads(token: string, signal: AbortSignal, from: string
 }
 
 export const subscriberStatuses = ['PENDING', 'CONFIRMED', 'UNSUBSCRIBED', 'BOUNCED'] as const;
-const subscriberSchema = z.object({ id: z.string(), email: z.string(), fullName: z.string().nullable(), status: z.enum(subscriberStatuses),
-  source: z.string().nullable(), tags: z.array(z.string()), subscribedAt: z.string(), confirmedAt: z.string().nullable() });
+const normalizeSubscriberStatus = z.preprocess(
+  (v) => (typeof v === 'string' ? v.toUpperCase() : v),
+  z.enum(subscriberStatuses),
+);
+const subscriberSchema = z.preprocess(
+  (val) => {
+    if (val && typeof val === 'object' && !('subscribedAt' in val) && 'createdAt' in val) {
+      return { ...val, subscribedAt: (val as { createdAt: unknown }).createdAt };
+    }
+    return val;
+  },
+  z.object({
+    id: z.string(), email: z.string(), fullName: z.string().nullable(), status: normalizeSubscriberStatus,
+    source: z.string().nullable(), tags: z.array(z.string()), subscribedAt: z.string(), confirmedAt: z.string().nullable(),
+  }),
+);
 export type Subscriber = z.infer<typeof subscriberSchema>;
 /** Newsletter subscribers with filters. */
 export async function listSubscribers(token: string, signal: AbortSignal, filters: { status?: string; q?: string }) {
-  return listOf(subscriberSchema).parse(await request(`/api/v1/admin/newsletter${query({ ...filters, pageSize: 100 })}`, { token, signal })).data;
+  const status = filters.status ? filters.status.toLowerCase() : undefined;
+  try {
+    return listOf(subscriberSchema).parse(await request(`/api/v1/admin/newsletter${query({ ...filters, status, pageSize: 100 })}`, { token, signal })).data;
+  } catch (err) {
+    // Live backend only supports pending/confirmed/unsubscribed; treat 400 on BOUNCED filter as empty.
+    if (status === 'bounced' && err instanceof ApiError && err.status === 400) return [];
+    throw err;
+  }
 }
 /** Manual add creates a CONFIRMED subscriber (staff attest consent). */
 export async function addSubscriber(input: { email: string; fullName?: string; tags: string[] }, token: string) {
-  return dataOf(subscriberSchema).parse(await request('/api/v1/admin/newsletter', { token, method: 'POST', body: input })).data;
+  return parseDataOrBare(subscriberSchema, await request('/api/v1/admin/newsletter', { token, method: 'POST', body: input }));
 }
 export async function setSubscriberStatus(id: string, status: Subscriber['status'], token: string) {
-  return dataOf(subscriberSchema).parse(await request(`/api/v1/admin/newsletter/${id}`, { token, method: 'PATCH', body: { status } })).data;
+  return parseDataOrBare(subscriberSchema, await request(`/api/v1/admin/newsletter/${id}`, { token, method: 'PATCH', body: { status: status.toLowerCase() } }));
+}
+export async function deleteSubscriber(id: string, token: string) {
+  await request(`/api/v1/admin/newsletter/${id}`, { token, method: 'DELETE' });
 }

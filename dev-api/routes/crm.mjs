@@ -100,7 +100,10 @@ export function crmRoutes(router, { store }) {
     return ctx.csv(toCsv(leadsSince(ctx.url), ['fullName', 'email', 'companyName', 'emailDomain', 'isCorporate', 'reportTitle', 'downloadedAt']));
   });
 
-  const subscribersFor = (url) => store.data.subscribers.filter((s) => (!url.searchParams.get('status') || s.status === url.searchParams.get('status')) && matches(s, url.searchParams.get('q'), ['email', 'fullName']));
+  const subscribersFor = (url) => {
+    const status = url.searchParams.get('status')?.toLowerCase();
+    return store.data.subscribers.filter((s) => (!status || s.status.toLowerCase() === status) && matches(s, url.searchParams.get('q'), ['email', 'fullName']));
+  };
   router.get('/api/v1/admin/newsletter', async (ctx) => { requirePermission(ctx.actor(), 'crm:read'); return paginate(subscribersFor(ctx.url).reverse(), ctx.url); });
   router.post('/api/v1/admin/newsletter', async (ctx) => {
     const actor = ctx.actor(); requirePermission(actor, 'crm:write');
@@ -117,10 +120,20 @@ export function crmRoutes(router, { store }) {
   router.patch('/api/v1/admin/newsletter/:id', async (ctx) => {
     const actor = ctx.actor(); requirePermission(actor, 'crm:write');
     const subscriber = store.data.subscribers.find((s) => s.id === ctx.params.id); if (!subscriber) throw notFound('Subscriber not found');
-    const { status } = await ctx.json(); if (!subscriberStatuses.includes(status)) throw badRequest('Unknown status.');
+    const status = String((await ctx.json()).status ?? '').toUpperCase();
+    if (!subscriberStatuses.includes(status)) throw badRequest('Unknown status.');
     subscriber.status = status;
     appendAudit(store, { actorEmail: actor.user.email, action: 'SUBSCRIBER_UPDATED', resourceType: 'SUBSCRIBER', resourceId: subscriber.id, summary: `${subscriber.email} → ${status}`, ipAddress: clientIp(ctx.req) });
     return { data: subscriber };
+  });
+  router.delete('/api/v1/admin/newsletter/:id', async (ctx) => {
+    const actor = ctx.actor(); requirePermission(actor, 'crm:write');
+    const index = store.data.subscribers.findIndex((s) => s.id === ctx.params.id); if (index === -1) throw notFound('Subscriber not found');
+    const [removed] = store.data.subscribers.splice(index, 1);
+    store.save();
+    appendAudit(store, { actorEmail: actor.user.email, action: 'SUBSCRIBER_DELETED', resourceType: 'SUBSCRIBER', resourceId: removed.id, summary: `Deleted ${removed.email}`, ipAddress: clientIp(ctx.req) });
+    ctx.res.statusCode = 204;
+    return null;
   });
   router.get('/api/v1/admin/newsletter/export.csv', async (ctx) => {
     const actor = ctx.actor(); requirePermission(actor, 'crm:export');

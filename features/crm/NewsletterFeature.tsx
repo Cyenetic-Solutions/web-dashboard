@@ -1,7 +1,8 @@
 "use client";
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Button from '@/components/ui/Button';
 import { Pill, type Tone } from '@/components/ui/Badge';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import DataList from '@/components/ui/DataList';
 import Drawer from '@/components/ui/Drawer';
 import { controlClass, Input } from '@/components/ui/Field';
@@ -13,7 +14,7 @@ import { saveBlob } from '@/components/download';
 import { formatDate, label } from '@/components/format';
 import { useAuth } from '@/providers/AuthProvider';
 import { useResource } from '@/providers/useResource';
-import { addSubscriber, listSubscribers, setSubscriberStatus, subscriberStatuses, type Subscriber } from '@/services/crm';
+import { addSubscriber, deleteSubscriber, listSubscribers, setSubscriberStatus, subscriberStatuses, type Subscriber } from '@/services/crm';
 import { requestBlob } from '@/services/http';
 
 const tones: Record<Subscriber['status'], Tone> = { PENDING: 'warning', CONFIRMED: 'success', UNSUBSCRIBED: 'subtle', BOUNCED: 'danger' };
@@ -25,8 +26,47 @@ export default function NewsletterFeature() {
   const [status, setStatus] = useState<Filter>('');
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
+  const [unsubscribing, setUnsubscribing] = useState<Subscriber | null>(null);
+  const [deleting, setDeleting] = useState<Subscriber | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
   const state = useResource((t, s) => listSubscribers(t, s, { status, q }), `${status}|${q}`);
-  async function unsubscribe(s: Subscriber) { const next = await call((t) => setSubscriberStatus(s.id, 'UNSUBSCRIBED', t)); state.setData((l) => l?.map((i) => (i.id === s.id ? next : i))); }
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  async function confirmUnsubscribe(s: Subscriber) {
+    setBusy(true); setActionError('');
+    try {
+      const next = await call((t) => setSubscriberStatus(s.id, 'UNSUBSCRIBED', t));
+      state.setData((l) => l?.map((i) => (i.id === s.id ? next : i)));
+      setUnsubscribing(null);
+      setToast(`“${s.email}” unsubscribed.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not unsubscribe');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmDelete(s: Subscriber) {
+    setBusy(true); setActionError('');
+    try {
+      await call((t) => deleteSubscriber(s.id, t));
+      state.setData((l) => l?.filter((i) => i.id !== s.id));
+      setDeleting(null);
+      setToast(`“${s.email}” deleted.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <>
     <PageHeader eyebrow="Growth & CRM" title="Newsletter" description="Double opt-in subscribers. Sending campaigns needs the mail worker and is not available yet."
       actions={<>{can('crm:export') && <Button variant="secondary" onClick={async () => saveBlob(await call((t) => requestBlob('/api/v1/admin/newsletter/export.csv', t)), 'subscribers.csv')}>Export CSV</Button>}
@@ -38,9 +78,25 @@ export default function NewsletterFeature() {
       { key: 'email', header: 'Email', primary: true, mono: true, cell: (r) => r.email }, { key: 'name', header: 'Name', cell: (r) => r.fullName ?? '—' },
       { key: 'status', header: 'Status', cell: (r) => <Pill tone={tones[r.status]}>{label(r.status)}</Pill> }, { key: 'source', header: 'Source', cell: (r) => r.source ?? '—' },
       { key: 'tags', header: 'Tags', cell: (r) => r.tags.join(', ') || '—' }, { key: 'since', header: 'Subscribed', mono: true, cell: (r) => formatDate(r.subscribedAt) },
-      { key: 'act', header: 'Action', cell: (r) => can('crm:write') && r.status !== 'UNSUBSCRIBED' ? <button type="button" onClick={() => void unsubscribe(r)} className="min-h-9 text-xs text-danger">Unsubscribe</button> : '—' }]} />
+      { key: 'act', header: 'Action', cell: (r) => can('crm:write')
+        ? r.status !== 'UNSUBSCRIBED'
+          ? <button type="button" onClick={() => { setActionError(''); setUnsubscribing(r); }} className="min-h-9 text-xs text-danger">Unsubscribe</button>
+          : <button type="button" onClick={() => { setActionError(''); setDeleting(r); }} className="min-h-9 text-xs text-danger">Delete</button>
+        : '—' }]} />
       : <EmptyState title="No subscribers found">Sign-ups from the public site appear here after they confirm by email.</EmptyState>}</Async>
     <AddSubscriber open={adding} onClose={() => setAdding(false)} onAdded={(s) => { state.setData((l) => [s, ...(l ?? [])]); setAdding(false); }} />
+    <ConfirmDialog open={!!unsubscribing} title="Unsubscribe this subscriber?" confirmLabel="Unsubscribe" pending={busy} error={actionError}
+      onCancel={() => setUnsubscribing(null)} onConfirm={() => { if (unsubscribing) void confirmUnsubscribe(unsubscribing); }}>
+      <p><span className="font-medium text-ink">{unsubscribing?.email}</span> will be marked as unsubscribed and won’t receive future newsletter dispatches.</p>
+    </ConfirmDialog>
+    <ConfirmDialog open={!!deleting} title="Delete subscriber permanently?" confirmLabel="Delete" pending={busy} error={actionError}
+      onCancel={() => setDeleting(null)} onConfirm={() => { if (deleting) void confirmDelete(deleting); }}>
+      <p><span className="font-medium text-ink">{deleting?.email}</span> will be permanently removed from the subscriber list. This action cannot be undone.</p>
+    </ConfirmDialog>
+    {toast && <aside role="status" aria-live="polite" className="fixed bottom-6 right-6 z-50 flex max-w-md items-center justify-between gap-3 border border-line-strong bg-surface-2 px-4 py-3 text-sm shadow-2xl">
+      <span className="font-mono text-xs text-ink">{toast}</span>
+      <button type="button" onClick={() => setToast(null)} className="font-mono text-xs text-muted hover:text-ink" aria-label="Dismiss notification">✕</button>
+    </aside>}
   </>;
 }
 
