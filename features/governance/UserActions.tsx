@@ -6,7 +6,7 @@ import { formatDate, label } from '@/components/format';
 import { useAuth } from '@/providers/AuthProvider';
 import { staffRoles } from '@/services/api';
 import { deleteUser, requestUserPasswordOtp, resendInvite, resetUserPasswordWithOtp, setUserRole, setUserStatus, type StaffUser } from '@/services/governance';
-import OtpPasswordResetForm from '@/features/auth/OtpPasswordResetForm';
+import OtpPasswordResetForm from '@/components/OtpPasswordResetForm';
 
 /** Role change, suspend/reactivate, invite resend, OTP password reset and deletion. */
 export default function UserActions({ user, onChange, onDelete }: { user: StaffUser; onChange: (u: StaffUser) => void; onDelete?: (id: string) => void }) {

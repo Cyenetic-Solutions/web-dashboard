@@ -7,7 +7,7 @@ import Tabs from '@/components/ui/Tabs';
 import { useAuth } from '@/providers/AuthProvider';
 import { passwordRules } from '@/services/auth';
 import { changePassword, requestAccountPasswordOtp, resetAccountPasswordWithOtp, updateProfile } from '@/services/governance';
-import OtpPasswordResetForm from '@/features/auth/OtpPasswordResetForm';
+import OtpPasswordResetForm from '@/components/OtpPasswordResetForm';
 import SessionsPanel from './SessionsPanel';
 
 type Tab = 'profile' | 'security' | 'sessions';

@@ -5,7 +5,7 @@ import Button from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
 import { ApiError } from '@/services/http';
 import { acceptInvite, passwordRules, resetPassword } from '@/services/auth';
-import PasswordRules from './PasswordRules';
+import PasswordRules from '@/components/PasswordRules';
 
 /** Shared form for accepting an invite or completing a reset with an emailed single-use token. */
 export default function SetPassword({ token, mode }: { token: string; mode: 'invite' | 'reset' }) {
