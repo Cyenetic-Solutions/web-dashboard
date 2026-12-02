@@ -99,4 +99,29 @@ export function governanceRoutes(router, { store, config, tokens, mailer }) {
     audit(ctx, actor, 'PASSWORD_CHANGED', actor.user, 'Changed password');
     return undefined;
   });
+
+  const passwordChallenges = new Map();
+  const sendOtpFor = async (actor) => {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const challengeId = store.id();
+    const now = Date.now();
+    passwordChallenges.set(challengeId, { userId: actor.user.id, code, expiresAt: now + 600_000 });
+    await mailer({ to: actor.user.email, subject: 'Your Cyenetic verification code', text: `Your 6-digit password reset code is: ${code}` });
+    return { challengeId, maskedEmail: actor.user.email, expiresAt: new Date(now + 600_000).toISOString(), resendAvailableAt: new Date(now + 30_000).toISOString() };
+  };
+  const verifyOtpAndSetPassword = (ctx, actor, target, { challengeId, code, newPassword }) => {
+    const ch = passwordChallenges.get(challengeId);
+    if (!ch || ch.userId !== actor.user.id || ch.expiresAt < Date.now()) throw new HttpError(410, 'OTP_EXPIRED', 'OTP expired.');
+    if (String(code ?? '') !== ch.code) throw new HttpError(401, 'INVALID_OTP', 'Invalid OTP.');
+    if (typeof newPassword !== 'string' || newPassword.length < 12 || newPassword.length > 256) throw badRequest('Use at least 12 characters.', { newPassword: ['Use at least 12 characters'] });
+    passwordChallenges.delete(challengeId);
+    target.passwordHash = hashPassword(newPassword);
+    revokeAll(target.id, target.id === actor.user.id ? actor.session.id : undefined);
+    audit(ctx, actor, 'PASSWORD_RESET_OTP', target, `Reset password for ${target.email}`);
+    return { success: true };
+  };
+  router.post(`${account}/password/otp`, async (ctx) => sendOtpFor(ctx.actor()));
+  router.post(`${account}/password/reset-otp`, async (ctx) => { const actor = ctx.actor(); return verifyOtpAndSetPassword(ctx, actor, actor.user, await ctx.json()); });
+  router.post(`${users}/:id/password/otp`, async (ctx) => { const actor = ctx.actor(); requirePermission(actor, 'users:manage'); return sendOtpFor(actor); });
+  router.post(`${users}/:id/password`, async (ctx) => { const actor = ctx.actor(); requirePermission(actor, 'users:manage'); return verifyOtpAndSetPassword(ctx, actor, userOf(ctx.params.id), await ctx.json()); });
 }

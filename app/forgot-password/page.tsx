@@ -1,5 +1,4 @@
-import AuthLayout from '@/features/auth/AuthLayout';
-import ForgotPassword from '@/features/auth/ForgotPassword';
+import { redirect } from 'next/navigation';
 
-/** Password reset request. */
-export default function ForgotPasswordPage() { return <AuthLayout><ForgotPassword /></AuthLayout>; }
+/** Password resets are handled after sign-in via email OTP. */
+export default function ForgotPasswordPage() { redirect('/login'); }

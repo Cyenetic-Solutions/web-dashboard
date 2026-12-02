@@ -25,6 +25,14 @@ export async function deleteUser(id: string, token: string) {
   await request(`${users}/${id}`, { token, method: 'DELETE' });
 }
 export async function resendInvite(id: string, token: string) { await request(`${users}/${id}/invite/resend`, { token, method: 'POST' }); }
+const passwordOtpSchema = z.object({ challengeId: z.string().min(1), maskedEmail: z.string(), expiresAt: z.string(), resendAvailableAt: z.string() });
+export type PasswordOtpChallenge = z.infer<typeof passwordOtpSchema>;
+export async function requestUserPasswordOtp(id: string, token: string) {
+  return passwordOtpSchema.parse(await request(`${users}/${id}/password/otp`, { token, method: 'POST' }));
+}
+export async function resetUserPasswordWithOtp(id: string, challengeId: string, code: string, newPassword: string, token: string) {
+  await request(`${users}/${id}/password`, { token, method: 'POST', body: { challengeId, code, newPassword } });
+}
 
 const entrySchema = z.object({ id: z.string(), actorEmail: z.string().nullable(), action: z.string(), resourceType: z.string(), resourceId: z.string().nullable(),
   summary: z.string().nullable(), ipAddress: z.string().nullable(), createdAt: z.string(), diff: z.unknown().optional() });
@@ -81,3 +89,9 @@ export async function revokeSession(id: string | null, token: string) { await re
 export async function updateProfile(fullName: string, token: string) { await request(`${account}/profile`, { token, method: 'PATCH', body: { fullName } }); }
 /** Changes the password; the API revokes other sessions. */
 export async function changePassword(currentPassword: string, newPassword: string, token: string) { await request(`${account}/password`, { token, method: 'POST', body: { currentPassword, newPassword } }); }
+export async function requestAccountPasswordOtp(token: string) {
+  return passwordOtpSchema.parse(await request(`${account}/password/otp`, { token, method: 'POST' }));
+}
+export async function resetAccountPasswordWithOtp(challengeId: string, code: string, newPassword: string, token: string) {
+  await request(`${account}/password/reset-otp`, { token, method: 'POST', body: { challengeId, code, newPassword } });
+}

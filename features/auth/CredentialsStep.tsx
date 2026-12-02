@@ -1,5 +1,4 @@
 "use client";
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import Button from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
@@ -32,6 +31,5 @@ export default function CredentialsStep({ onChallenge }: { onChallenge: (challen
     <Input label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
     <p role="alert" className="min-h-5 text-sm text-danger">{error}</p>
     <Button type="submit" size="lg" loading={pending} className="w-full">Continue</Button>
-    <p className="text-center text-sm"><Link href="/forgot-password" className="text-accent-strong underline-offset-4 hover:underline">Forgot password?</Link></p>
   </form>;
 }

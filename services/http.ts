@@ -2,6 +2,16 @@ import { z } from 'zod';
 
 /** Public API origin compiled into the client bundle; never a secret. */
 export const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+function resolveApiBase() {
+  if (typeof window === 'undefined') return apiBase;
+  try {
+    const u = new URL(apiBase);
+    if ((u.hostname === 'localhost' || u.hostname === '127.0.0.1') && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      return `${u.protocol}//${window.location.hostname}:${u.port || '4000'}`;
+    }
+  } catch { /* fall back to apiBase */ }
+  return apiBase;
+}
 
 /** Live API validation issue: `{ error: 'Invalid request', issues: [{ path: ['data', 'title'], message }] }`. */
 const issueSchema = z.object({ path: z.array(z.union([z.string(), z.number()])), message: z.string() });
@@ -42,7 +52,7 @@ export async function request(path: string, options: RequestOptions = {}): Promi
   const { token, method = 'GET', body, signal, credentials = 'include', headers = {} } = options;
   let response: Response;
   try {
-    response = await fetch(`${apiBase}${path}`, { method, signal, cache: 'no-store', credentials,
+    response = await fetch(`${resolveApiBase()}${path}`, { method, signal, cache: 'no-store', credentials,
       headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}), 'X-Requested-With': 'cyenetic-admin', ...headers },
       body: body === undefined ? undefined : JSON.stringify(body) });
   } catch (error) {
@@ -89,7 +99,7 @@ export function query(params: Record<string, string | number | boolean | undefin
 /** Downloads an authorized file (e.g. CSV export, audited server-side) as a Blob. */
 export async function requestBlob(path: string, token: string) {
   let response: Response;
-  try { response = await fetch(`${apiBase}${path}`, { cache: 'no-store', credentials: 'include', headers: { Authorization: `Bearer ${token}`, 'X-Requested-With': 'cyenetic-admin' } }); }
+  try { response = await fetch(`${resolveApiBase()}${path}`, { cache: 'no-store', credentials: 'include', headers: { Authorization: `Bearer ${token}`, 'X-Requested-With': 'cyenetic-admin' } }); }
   catch { throw new ApiError(0, 'The API could not be reached.', 'NETWORK'); }
   if (!response.ok) throw new ApiError(response.status, response.status === 404 ? 'Export is not available on the connected API' : 'Export failed');
   return response.blob();

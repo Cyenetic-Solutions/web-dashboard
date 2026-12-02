@@ -2,8 +2,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 /** Nonced document policy; the external API remains the authorization boundary. */
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const api = new URL(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').origin;
   const dev = process.env.NODE_ENV !== 'production';
+  const configuredApi = new URL(process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000');
+  const reqHost = request.headers.get('host')?.split(':')[0];
+  const api = dev && reqHost && (configuredApi.hostname === 'localhost' || configuredApi.hostname === '127.0.0.1') && reqHost !== 'localhost' && reqHost !== '127.0.0.1'
+    ? `${configuredApi.protocol}//${reqHost}:${configuredApi.port || '4000'}`
+    : configuredApi.origin;
   const policy = ["default-src 'self'", `script-src 'self' 'nonce-${nonce}' ${dev ? "'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'", `img-src 'self' data: https: ${dev ? 'http://localhost:* http://127.0.0.1:*' : ''}`, "font-src 'self' data:",
     `connect-src 'self' ${api} ${dev ? 'ws: wss:' : ''}`, "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'"].join('; ');

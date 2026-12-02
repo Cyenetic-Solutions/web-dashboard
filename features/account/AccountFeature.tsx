@@ -6,7 +6,8 @@ import PageHeader from '@/components/ui/PageHeader';
 import Tabs from '@/components/ui/Tabs';
 import { useAuth } from '@/providers/AuthProvider';
 import { passwordRules } from '@/services/auth';
-import { changePassword, updateProfile } from '@/services/governance';
+import { changePassword, requestAccountPasswordOtp, resetAccountPasswordWithOtp, updateProfile } from '@/services/governance';
+import OtpPasswordResetForm from '@/features/auth/OtpPasswordResetForm';
 import SessionsPanel from './SessionsPanel';
 
 type Tab = 'profile' | 'security' | 'sessions';
@@ -51,5 +52,13 @@ function Security() {
       <Input label="Current password" type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
       <Input label="New password" type="password" autoComplete="new-password" required value={next} onChange={(e) => setNext(e.target.value)} hint="At least 12 characters with mixed case and a number or symbol." />
       <Button type="submit">Change password</Button>{message && <p role="status" className={`text-sm ${message.ok ? 'text-success' : 'text-danger'}`}>{message.text}</p>}</form>
+    <section className="space-y-3 border border-line bg-surface p-5"><h2 className="cye-label text-muted">Reset password with email OTP</h2>
+      <OtpPasswordResetForm
+        emailForRules={session?.email ?? ''}
+        description="Forgot your current password? Send a 6-digit OTP to your signed-in email to set a new password."
+        onSendOtp={() => call((t) => requestAccountPasswordOtp(t))}
+        onSubmit={(challengeId, code, newPassword) => call((t) => resetAccountPasswordWithOtp(challengeId, code, newPassword, t))}
+      />
+    </section>
   </div>;
 }
