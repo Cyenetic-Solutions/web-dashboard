@@ -40,7 +40,18 @@ const list = <T extends z.ZodType>(item: T, max: number) => z.array(item).max(ma
 const tag = z.string().trim().toLowerCase().min(1).max(40);
 const uniqueTags = (tags: string[]) => new Set(tags).size === tags.length;
 
-const offering = z.object({ slug, title: text, description: text, coverage: z.array(text).max(30).optional() });
+const faq = z.object({ question: text, answer: text });
+const offering = z.object({
+  slug,
+  title: text,
+  description: text,
+  coverage: z.array(text).max(30).optional(),
+  definition: text.optional(),
+  reasons: z.array(text).max(20).optional(),
+  duration: text.optional(),
+  reportSlugs: z.array(text).max(20).optional(),
+  faqs: z.array(faq).max(20).optional(),
+});
 const service = offering.extend({ standards: z.array(text).max(30), subDomains: z.array(offering).max(100), displayTitle: optional(100).optional(), headline: optional(200).optional(), tag: optional(100).optional() })
   .refine((data) => new Set(data.subDomains.map((item) => item.slug)).size === data.subDomains.length, 'Duplicate sub-domain slugs');
 
