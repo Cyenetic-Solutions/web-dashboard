@@ -24,6 +24,7 @@ export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercas
 export const kinds = [
   'services', 'posts', 'case-studies', 'reports', 'team',
   'cyber-news', 'handbooks', 'whitepapers', 'webinars', 'methodology',
+  'partnerships', 'careers', 'testimonials',
 ] as const;
 export const kindSchema = z.enum(kinds);
 /** Workflow states. `on_hold` and `approved` are editorial states that stay hidden from the public site like drafts. */
@@ -165,6 +166,27 @@ const team = z.object({
   links: list(profileLinkSchema, 5), show_on_site: z.boolean().default(true),
   sort_order: z.number().int().nonnegative(),
 }).strict();
+const partnership = z.object({
+  title: short(160),
+  tag: short(100),
+  summary: text,
+  sort_order: z.number().int().nonnegative().default(0),
+}).strict();
+const career = z.object({
+  title: short(160),
+  employment_type: short(80),
+  location: optional(120).default('Remote'),
+  summary: text,
+  requirements: text,
+  sort_order: z.number().int().nonnegative().default(0),
+}).strict();
+const testimonialDoc = z.object({
+  title: short(160),
+  role: short(160),
+  company: optional(160).default(''),
+  quote: text,
+  sort_order: z.number().int().nonnegative().default(0),
+}).strict();
 
 const base = { slug, status: statusSchema, version: z.number().int().nonnegative() };
 const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminatedUnion('kind', [
@@ -178,6 +200,9 @@ const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminate
   z.object({ ...base, kind: z.literal('whitepapers'), data: post }).strict(),
   z.object({ ...base, kind: z.literal('webinars'), data: post }).strict(),
   z.object({ ...base, kind: z.literal('methodology'), data: post }).strict(),
+  z.object({ ...base, kind: z.literal('partnerships'), data: partnership }).strict(),
+  z.object({ ...base, kind: z.literal('careers'), data: career }).strict(),
+  z.object({ ...base, kind: z.literal('testimonials'), data: testimonialDoc }).strict(),
 ]).refine((item) => item.kind !== 'services' || item.slug === item.data.slug, 'Domain slug must match record slug');
 export const contentInput = documentSchema(caseStudy);
 /**

@@ -25,6 +25,9 @@ export function searchText(r: ContentRecord) {
     case 'team': parts.push(r.data.designation, r.data.department, ...r.data.skills, ...r.data.certifications); break;
     case 'services': parts.push(r.data.description, ...r.data.subDomains.map((s) => s.title)); break;
     case 'reports': parts.push(r.data.description, r.data.category); break;
+    case 'partnerships': parts.push(r.data.tag, r.data.summary); break;
+    case 'careers': parts.push(r.data.employment_type, r.data.location, r.data.summary, r.data.requirements); break;
+    case 'testimonials': parts.push(r.data.role, r.data.company, r.data.quote); break;
   }
   return parts.filter(Boolean).join(' ').toLowerCase();
 }
@@ -48,6 +51,9 @@ function subtitle(r: ContentRecord) {
     case 'case-studies': return r.data.tagline || '';
     case 'reports': return [r.data.category, r.data.file_url ? 'PDF deliverable' : 'No PDF attached', r.data.is_gated ? 'Email-gated' : 'Public download'].filter(Boolean).join(' · ');
     case 'team': return [r.data.designation, r.data.department, r.data.show_on_site ? '' : 'hidden from site'].filter(Boolean).join(' · ');
+    case 'partnerships': return r.data.tag;
+    case 'careers': return [r.data.location, r.data.employment_type].filter(Boolean).join(' · ');
+    case 'testimonials': return [r.data.role, r.data.company].filter(Boolean).join(' · ');
     default: return '';
   }
 }

@@ -34,6 +34,9 @@ export function newDocument(kind: ContentKind): ContentInput {
       category: 'Threat Briefing', tags: [], author: 'Red Team Operations', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'methodology': return { ...base, kind, data: { title: 'New methodology module', summary: 'Offensive framework module', cover_image: null, publish_date: null, content_markdown: 'Methodology phases and testing rules',
       category: 'Testing Framework', tags: [], author: 'Cyenetic Operations Team', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
+    case 'partnerships': return { ...base, kind, data: { title: 'New partnership domain', tag: 'Strategic Alliance', summary: 'Describe this partnership ecosystem.', sort_order: 0 } };
+    case 'careers': return { ...base, kind, data: { title: 'New open role', employment_type: 'Full-Time', location: 'Remote', summary: 'Describe the role responsibilities.', requirements: 'Required skills and certifications.', sort_order: 0 } };
+    case 'testimonials': return { ...base, kind, data: { title: 'Client Executive', role: 'Security Leadership', company: '', quote: 'Add client testimonial quote.', sort_order: 0 } };
   }
 }
 
@@ -49,4 +52,7 @@ export const contentMeta: Record<ContentKind, { title: string; singular: string;
   whitepapers: { title: 'Whitepapers', singular: 'whitepaper', description: 'Authoritative research papers on zero-trust and attack heuristics.' },
   methodology: { title: 'Methodology', singular: 'methodology', description: 'Testing frameworks aligning OWASP ASVS, PTES, and NIST guidelines.' },
   webinars: { title: 'Webinars', singular: 'webinar', description: 'Recorded technical threat briefings and live exploit demonstrations.' },
+  partnerships: { title: 'Partnerships', singular: 'partnership domain', description: 'Partnership domains and strategic alliance pillars shown on the public Partnership page.' },
+  careers: { title: 'Careers', singular: 'open position', description: 'Open roles and requisitions listed on the public Careers page.' },
+  testimonials: { title: 'Testimonials', singular: 'testimonial', description: 'Client quotes and security leadership endorsements shown on /testimonials.' },
 };

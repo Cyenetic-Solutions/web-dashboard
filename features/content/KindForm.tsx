@@ -1,9 +1,12 @@
 import type { ContentInput } from '@/services/content.schema';
 import CaseStudyForm from './forms/CaseStudyForm';
+import CareerForm from './forms/CareerForm';
+import PartnershipForm from './forms/PartnershipForm';
 import PostForm from './forms/PostForm';
 import ReportForm from './forms/ReportForm';
 import ServiceForm from './forms/ServiceForm';
 import TeamForm from './forms/TeamForm';
+import TestimonialForm from './forms/TestimonialForm';
 
 /** Selects the product form for a content kind while keeping the discriminated union intact. */
 export default function KindForm({ input, onChange, errors }: { input: ContentInput; onChange: (input: ContentInput) => void; errors: Record<string, string> }) {
@@ -18,5 +21,8 @@ export default function KindForm({ input, onChange, errors }: { input: ContentIn
     case 'reports': return <ReportForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'team': return <TeamForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'services': return <ServiceForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data: { ...data, slug: input.slug } })} />;
+    case 'partnerships': return <PartnershipForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
+    case 'careers': return <CareerForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
+    case 'testimonials': return <TestimonialForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
   }
 }

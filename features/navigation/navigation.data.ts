@@ -17,6 +17,9 @@ export const navigation: { group: string; items: NavItem[] }[] = [
     { href: '/content/whitepapers', title: 'Whitepapers', permission: 'content:read', keywords: 'research whitepapers zero trust' },
     { href: '/content/methodology', title: 'Methodology', permission: 'content:read', keywords: 'framework ptes owasp nist' },
     { href: '/content/webinars', title: 'Webinars', permission: 'content:read', keywords: 'recordings threat briefings tech talks' },
+    { href: '/content/partnerships', title: 'Partnerships', permission: 'content:read', keywords: 'alliances partners ecosystems' },
+    { href: '/content/careers', title: 'Careers', permission: 'content:read', keywords: 'jobs hiring roles positions' },
+    { href: '/content/testimonials', title: 'Testimonials', permission: 'content:read', keywords: 'reviews quotes clients' },
   ] },
   { group: 'Growth & CRM', items: [
     { href: '/crm/inquiries', title: 'Inquiries', permission: 'crm:read', keywords: 'kanban pipeline leads' },
