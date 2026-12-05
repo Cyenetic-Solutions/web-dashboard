@@ -11,7 +11,7 @@ import { label } from '@/components/format';
 import { useAuth } from '@/providers/AuthProvider';
 import { useResource } from '@/providers/useResource';
 import { deleteContent, listContent, saveContent, type ContentRecord } from '@/services/api';
-import { editorStatuses, statusSchema, type ContentInput, type ContentKind, type ContentStatus } from '@/services/content.schema';
+import { caseStudySectors, editorStatuses, statusSchema, type ContentInput, type ContentKind, type ContentStatus } from '@/services/content.schema';
 import { contentMeta, newDocument } from './content.data';
 import { columns, searchText } from './contentList';
 import ContentEditor from './ContentEditor';
@@ -38,6 +38,13 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
   const seq = useRef(0);
   const canEdit = can('content:write');
   const canPublish = can('content:publish');
+  const sectorOptions = useMemo(() => {
+    if (kind !== 'case-studies' || !state.data) return undefined;
+    const fromRecords = state.data
+      .map((r) => (r.kind === 'case-studies' ? r.data.sector.trim() : ''))
+      .filter(Boolean);
+    return Array.from(new Set([...caseStudySectors, ...fromRecords]));
+  }, [kind, state.data]);
   const editable = (r: ContentRecord) => canEdit && (canPublish || editorStatuses.includes(r.status));
 
   useEffect(() => {
@@ -98,7 +105,7 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
 
   if (editing) return <ImageUploadProvider>
     <PageHeader eyebrow={`Content Studio / ${meta.title}`} title={editing.input.version ? `Edit ${meta.singular}` : `New ${meta.singular}`} description={<span className="font-mono">{editing.input.slug}</span>} />
-    <ContentEditor key={editing.id} initial={editing.input} updatedAt={editing.updatedAt} canPublish={canPublish} onSave={save} onClose={() => setEditing(null)} />
+    <ContentEditor key={editing.id} initial={editing.input} updatedAt={editing.updatedAt} canPublish={canPublish} sectorOptions={sectorOptions} onSave={save} onClose={() => setEditing(null)} />
   </ImageUploadProvider>;
 
   const actions = (r: ContentRecord) => {

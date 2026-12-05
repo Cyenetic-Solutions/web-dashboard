@@ -64,11 +64,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear]);
   const call = useCallback(async <T,>(run: (token: string) => Promise<T>) => {
     const token = tokenRef.current;
-    if (!token) throw new ApiError(401, 'Session expired. Sign in again.', 'UNAUTHENTICATED');
+    if (!token) throw new ApiError(401, 'Your authentication token (JWT) has expired. Reload the page to sign in again.', 'EXPIRED');
     try { return await run(token); } catch (error) {
       if (!(error instanceof ApiError) || error.status !== 401) throw error;
       const next = await refresh();
-      if (!next) { clear(); throw error; }
+      if (!next) {
+        clear();
+        throw new ApiError(401, 'Your authentication token (JWT) has expired. Reload the page to sign in again.', 'EXPIRED', error.fieldErrors, error.requestId);
+      }
       return run(next);
     }
   }, [refresh, clear]);

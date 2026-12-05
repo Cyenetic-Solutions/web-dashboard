@@ -6,7 +6,7 @@ export function newDocument(kind: ContentKind): ContentInput {
     case 'services': return { ...base, kind, data: { slug: 'new-record', title: 'New domain', description: 'Describe this domain', standards: ['PTES'], subDomains: [] } };
     case 'posts': return { ...base, kind, data: { title: 'New article', summary: 'Article subtitle', cover_image: null, publish_date: null, content_markdown: 'Write the article here',
       category: 'Research', tags: [], author: '', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
-    case 'case-studies': return { ...base, kind, data: { title: 'New case study', tagline: '', cover_image: null, client_display_name: 'Approved moniker', is_anonymized: true,
+    case 'case-studies': return { ...base, kind, data: { title: 'New case study', tagline: '', cover_image: null, client_display_name: 'Approved moniker', is_anonymized: true, sector: '',
       company_quote: '', company_overview: '', company_address: '', company_size: null, test_types: [], requirement_markdown: '',
       requirement_points: [''], engagement_items: [],
       solution_markdown: '', tracks: [], clean_scans_markdown: '', scan_comparisons: [],
@@ -36,7 +36,7 @@ export function newDocument(kind: ContentKind): ContentInput {
       category: 'Testing Framework', tags: [], author: 'Cyenetic Operations Team', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'partnerships': return { ...base, kind, data: { title: 'New partnership domain', tag: 'Strategic Alliance', summary: 'Describe this partnership ecosystem.', sort_order: 0 } };
     case 'careers': return { ...base, kind, data: { title: 'New open role', employment_type: 'Full-Time', location: 'Remote', summary: 'Describe the role responsibilities.', requirements: 'Required skills and certifications.', sort_order: 0 } };
-    case 'testimonials': return { ...base, kind, data: { title: 'Client Executive', role: 'Security Leadership', company: '', quote: 'Add client testimonial quote.', sort_order: 0 } };
+    case 'testimonials': return { ...base, kind, data: { title: 'Client Executive', role: 'Security Leadership', company: '', quote: 'Add client testimonial quote.', photo: null, sort_order: 0 } };
   }
 }
 

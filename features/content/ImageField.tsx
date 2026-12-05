@@ -92,7 +92,7 @@ export default function ImageField({ label, value, onChange, purpose, errors, pr
     <div className="grid gap-4 sm:grid-cols-[160px_minmax(0,1fr)]">
       <div className="grid aspect-video place-items-center overflow-hidden border border-dashed border-line-strong bg-surface"
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void pick(f); }}>
-        {value?.url ? <img src={value.url} alt={value.alt} className="size-full object-cover" /> : <span className="p-2 text-center font-mono text-[11px] text-subtle">Drop image</span>}
+        {value?.url ? <img src={value.url} alt={value.alt} className="size-full object-contain" /> : <span className="p-2 text-center font-mono text-[11px] text-subtle">Drop image</span>}
       </div>
       <div className="min-w-0 space-y-3">
         <Input label="Image URL" type="url" placeholder="https://" value={value?.url ?? ''} error={errors[`${prefix}.url`]}

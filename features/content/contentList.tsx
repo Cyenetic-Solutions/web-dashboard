@@ -35,6 +35,7 @@ export function searchText(r: ContentRecord) {
 /** Thumbnail URL and alt text for kinds that carry an image. */
 function thumb(r: ContentRecord) {
   if (r.kind === 'team' && r.data.image_url) return { url: r.data.image_url, alt: r.data.image_alt };
+  if (r.kind === 'testimonials' && r.data.photo) return r.data.photo;
   if ('cover_image' in r.data) return r.data.cover_image;
   return null;
 }

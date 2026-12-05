@@ -76,6 +76,7 @@ export const engagementItemSchema = z.object({ title: short(120), description: o
 /** External review or reference link. */
 export const reviewSchema = z.object({ name: short(120), url: https }).strict();
 export const companySizes = ['1-10', '11-50', '51-200', '201-1000', '1000+'] as const;
+export const caseStudySectors = ['Finance & Banking', 'Healthcare', 'Education', 'Retail & E-Commerce', 'Technology', 'Government'] as const;
 /** Track or layer in solution architecture. */
 export const trackSchema = z.object({
   title: short(120),
@@ -119,6 +120,7 @@ export const severityDistributionSchema = z.object({
 const caseStudyFields = z.object({
   title: short(160), tagline: optional(200).default(''), cover_image: image,
   client_display_name: short(120), is_anonymized: z.boolean(),
+  sector: optional(100).default(''),
   company_quote: optional(500).default(''), company_overview: optional(2000).default(''),
   company_address: optional(200).default(''), company_size: z.enum(companySizes).nullable().default(null),
   test_types: list(short(60), 12),
@@ -185,6 +187,7 @@ const testimonialDoc = z.object({
   role: short(160),
   company: optional(160).default(''),
   quote: text,
+  photo: image,
   sort_order: z.number().int().nonnegative().default(0),
 }).strict();
 
