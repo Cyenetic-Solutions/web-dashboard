@@ -20,6 +20,7 @@ export const navigation: { group: string; items: NavItem[] }[] = [
     { href: '/content/partnerships', title: 'Partnerships', permission: 'content:read', keywords: 'alliances partners ecosystems' },
     { href: '/content/careers', title: 'Careers', permission: 'content:read', keywords: 'jobs hiring roles positions' },
     { href: '/content/testimonials', title: 'Testimonials', permission: 'content:read', keywords: 'reviews quotes clients' },
+    { href: '/content/industries', title: 'Industries & Sectors', permission: 'content:read', keywords: 'industries sectors verticals' },
   ] },
   { group: 'Growth & CRM', items: [
     { href: '/crm/inquiries', title: 'Inquiries', permission: 'crm:read', keywords: 'kanban pipeline leads' },

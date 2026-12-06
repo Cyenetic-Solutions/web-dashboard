@@ -20,7 +20,7 @@ import { ImageUploadProvider } from './ImageField';
 type Filter = 'all' | ContentStatus;
 /** Drops the server timestamp so a listed record can be edited or re-saved as input. */
 function strip(record: ContentRecord): ContentInput { const { updatedAt, ...input } = record; void updatedAt; return input; }
-const order = (r: ContentRecord) => (r.kind === 'team' ? r.data.sort_order : 0);
+const order = (r: ContentRecord) => (r.kind === 'team' || r.kind === 'industries' ? r.data.sort_order : 0);
 
 /** CMS collection: status tabs with counts, search, responsive list with edit/delete actions, team ordering and the product editor. */
 export default function ContentFeature({ kind }: { kind: ContentKind }) {
@@ -38,13 +38,37 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
   const seq = useRef(0);
   const canEdit = can('content:write');
   const canPublish = can('content:publish');
+  const servicesState = useResource(
+    (token, signal) => (kind === 'case-studies' ? listContent('services', token, signal) : Promise.resolve([])),
+    `services-for-${kind}`,
+  );
+  const industriesState = useResource(
+    (token, signal) => (kind === 'case-studies' ? listContent('industries', token, signal) : Promise.resolve([])),
+    `industries-for-${kind}`,
+  );
   const sectorOptions = useMemo(() => {
-    if (kind !== 'case-studies' || !state.data) return undefined;
-    const fromRecords = state.data
-      .map((r) => (r.kind === 'case-studies' ? r.data.sector.trim() : ''))
+    if (kind !== 'case-studies') return undefined;
+    const dbIndustries = (industriesState.data ?? [])
+      .filter((r): r is Extract<ContentRecord, { kind: 'industries' }> => r.kind === 'industries' && r.status !== 'archived')
+      .sort((a, b) => a.data.sort_order - b.data.sort_order || a.data.title.localeCompare(b.data.title))
+      .map((r) => r.data.title.trim())
       .filter(Boolean);
-    return Array.from(new Set([...caseStudySectors, ...fromRecords]));
-  }, [kind, state.data]);
+    return dbIndustries.length > 0 ? Array.from(new Set(dbIndustries)) : caseStudySectors;
+  }, [kind, industriesState.data]);
+  const subServiceOptions = useMemo(() => {
+    if (kind !== 'case-studies' || !servicesState.data) return [];
+    const options = servicesState.data.flatMap((record) =>
+      record.kind === 'services'
+        ? record.data.subDomains.map((sub) => ({ value: sub.slug, label: sub.title }))
+        : [],
+    );
+    const seen = new Set<string>();
+    return options.filter((opt) => {
+      if (seen.has(opt.value)) return false;
+      seen.add(opt.value);
+      return true;
+    });
+  }, [kind, servicesState.data]);
   const editable = (r: ContentRecord) => canEdit && (canPublish || editorStatuses.includes(r.status));
 
   useEffect(() => {
@@ -105,7 +129,7 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
 
   if (editing) return <ImageUploadProvider>
     <PageHeader eyebrow={`Content Studio / ${meta.title}`} title={editing.input.version ? `Edit ${meta.singular}` : `New ${meta.singular}`} description={<span className="font-mono">{editing.input.slug}</span>} />
-    <ContentEditor key={editing.id} initial={editing.input} updatedAt={editing.updatedAt} canPublish={canPublish} sectorOptions={sectorOptions} onSave={save} onClose={() => setEditing(null)} />
+    <ContentEditor key={editing.id} initial={editing.input} updatedAt={editing.updatedAt} canPublish={canPublish} sectorOptions={sectorOptions} subServiceOptions={subServiceOptions} onSave={save} onClose={() => setEditing(null)} />
   </ImageUploadProvider>;
 
   const actions = (r: ContentRecord) => {

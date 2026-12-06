@@ -24,7 +24,7 @@ export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercas
 export const kinds = [
   'services', 'posts', 'case-studies', 'reports', 'team',
   'cyber-news', 'handbooks', 'whitepapers', 'webinars', 'methodology',
-  'partnerships', 'careers', 'testimonials',
+  'partnerships', 'careers', 'testimonials', 'industries',
 ] as const;
 export const kindSchema = z.enum(kinds);
 /** Workflow states. `on_hold` and `approved` are editorial states that stay hidden from the public site like drafts. */
@@ -76,7 +76,20 @@ export const engagementItemSchema = z.object({ title: short(120), description: o
 /** External review or reference link. */
 export const reviewSchema = z.object({ name: short(120), url: https }).strict();
 export const companySizes = ['1-10', '11-50', '51-200', '201-1000', '1000+'] as const;
-export const caseStudySectors = ['Finance & Banking', 'Healthcare', 'Education', 'Retail & E-Commerce', 'Technology', 'Government'] as const;
+export const caseStudySectors = [
+  'B2B SaaS & Cloud',
+  'FinTech & BFSI',
+  'AI & LLM Apps',
+  'HealthTech',
+  'E-Commerce',
+  'EdTech',
+  'Web3 & Crypto',
+  'Technology & Software',
+  'Telecommunications',
+  'Energy & Utilities',
+  'Government & Public',
+  'Other Industries',
+] as const;
 /** Track or layer in solution architecture. */
 export const trackSchema = z.object({
   title: short(120),
@@ -124,6 +137,7 @@ const caseStudyFields = z.object({
   company_quote: optional(500).default(''), company_overview: optional(2000).default(''),
   company_address: optional(200).default(''), company_size: z.enum(companySizes).nullable().default(null),
   test_types: list(short(60), 12),
+  sub_services: list(short(100), 50),
   requirement_markdown: optional(10000).default(''),
   requirement_points: z.preprocess(
     (value) => (typeof value === 'number' ? Array.from({ length: value }, (_, i) => `Point ${i + 1}`) : value),
@@ -190,6 +204,14 @@ const testimonialDoc = z.object({
   photo: image,
   sort_order: z.number().int().nonnegative().default(0),
 }).strict();
+const industryDoc = z.object({
+  title: short(120),
+  headline: short(300),
+  summary: short(1000),
+  focus_areas: list(short(160), 15),
+  compliance: list(short(80), 15),
+  sort_order: z.number().int().nonnegative().default(0),
+}).strict();
 
 const base = { slug, status: statusSchema, version: z.number().int().nonnegative() };
 const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminatedUnion('kind', [
@@ -206,6 +228,7 @@ const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminate
   z.object({ ...base, kind: z.literal('partnerships'), data: partnership }).strict(),
   z.object({ ...base, kind: z.literal('careers'), data: career }).strict(),
   z.object({ ...base, kind: z.literal('testimonials'), data: testimonialDoc }).strict(),
+  z.object({ ...base, kind: z.literal('industries'), data: industryDoc }).strict(),
 ]).refine((item) => item.kind !== 'services' || item.slug === item.data.slug, 'Domain slug must match record slug');
 export const contentInput = documentSchema(caseStudy);
 /**

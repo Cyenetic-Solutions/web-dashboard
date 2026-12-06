@@ -10,8 +10,8 @@ import type { ContentRecord } from '@/services/api';
 import KindForm from './KindForm';
 
 /** Two-column CMS editor: product form left, publication settings right; validates before saving and keeps the optimistic version. */
-export default function ContentEditor({ initial, canPublish, onSave, onClose, updatedAt, sectorOptions }: {
-  initial: ContentInput; canPublish: boolean; onSave: (value: ContentInput) => Promise<ContentRecord>; onClose?: () => void; updatedAt?: string; sectorOptions?: readonly string[];
+export default function ContentEditor({ initial, canPublish, onSave, onClose, updatedAt, sectorOptions, subServiceOptions }: {
+  initial: ContentInput; canPublish: boolean; onSave: (value: ContentInput) => Promise<ContentRecord>; onClose?: () => void; updatedAt?: string; sectorOptions?: readonly string[]; subServiceOptions?: readonly { value: string; label: string }[];
 }) {
   const [input, setInput] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -117,6 +117,46 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
                 ]}
               />
             )}
+          </div>
+        )}
+        {input.kind === 'case-studies' && (
+          <div>
+            <span className="cye-label block text-muted">Sub-service tags</span>
+            <p className="mt-1 text-[11px] text-subtle">Tagged case studies appear on those sub-service pages.</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[
+                ...(subServiceOptions ?? []),
+                ...input.data.sub_services
+                  .filter((s) => !(subServiceOptions ?? []).some((opt) => opt.value === s))
+                  .map((s) => ({ value: s, label: s })),
+              ].map((opt) => {
+                const selected = input.data.sub_services.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      const next = selected
+                        ? input.data.sub_services.filter((s) => s !== opt.value)
+                        : [...input.data.sub_services, opt.value];
+                      change({ ...input, data: { ...input.data, sub_services: next } });
+                    }}
+                    className={`border px-2 py-1 font-mono text-[11px] transition-colors ${
+                      selected
+                        ? 'border-accent bg-accent/15 text-accent-strong'
+                        : 'border-line bg-paper text-muted hover:text-ink'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+              {(subServiceOptions?.length ?? 0) === 0 && input.data.sub_services.length === 0 && (
+                <span className="text-xs text-subtle">No sub-services published yet.</span>
+              )}
+            </div>
+            {errors.sub_services && <p className="mt-1 text-xs text-danger">{errors.sub_services}</p>}
           </div>
         )}
         <Select label="Publication status" value={input.status} onChange={(e) => change({ ...input, status: statusSchema.parse(e.target.value) })}
