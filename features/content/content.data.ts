@@ -23,7 +23,7 @@ export function newDocument(kind: ContentKind): ContentInput {
       testimonials: [], reviews: [] } };
     case 'reports': return { ...base, kind, data: { title: 'New sample report', description: 'Sample pentest report overview', category: 'Sample Pentest Report', is_gated: false, file_url: 'https://www.offsec.com/reports/sample-penetration-testing-report.pdf', cover_image: null } };
     case 'team': return { ...base, kind, data: { title: 'Full name', designation: 'Role', bio: 'Biography', image_url: null, image_alt: '', linkedin_url: null,
-      department: '', certifications: [], skills: [], links: [], show_on_site: true, sort_order: 0 } };
+      show_on_site: true, sort_order: 0 } };
     case 'cyber-news': return { ...base, kind, data: { title: 'New cyber news', summary: 'News summary', cover_image: null, publish_date: null, content_markdown: 'Write the advisory or report here',
       category: 'Vulnerability Advisory', tags: [], author: 'Threat Intelligence Lab', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'handbooks': return { ...base, kind, data: { title: 'New handbook', summary: 'Engineering handbook summary', cover_image: null, publish_date: null, content_markdown: 'Write handbook content here',

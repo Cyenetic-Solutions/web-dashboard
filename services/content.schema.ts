@@ -173,13 +173,10 @@ const report = z.object({
   title: text, description: text, category: text, is_gated: z.boolean(),
   file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), cover_image: image,
 }).strict();
-/** Extra profile link such as GitHub or a personal site. */
-export const profileLinkSchema = z.object({ label: short(40), url: https }).strict();
 const team = z.object({
   title: short(120), designation: short(120), bio: text,
   image_url: imageUrl.nullable(), image_alt: optional(200).default(''), linkedin_url: https.nullable(),
-  department: optional(80).default(''), certifications: list(short(40), 15), skills: list(short(40), 10),
-  links: list(profileLinkSchema, 5), show_on_site: z.boolean().default(true),
+  show_on_site: z.boolean().default(true),
   sort_order: z.number().int().nonnegative(),
 }).strict();
 const partnership = z.object({

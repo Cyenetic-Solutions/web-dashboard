@@ -22,7 +22,7 @@ export function searchText(r: ContentRecord) {
     case 'webinars':
     case 'methodology': parts.push(r.data.summary, r.data.category, r.data.author, ...r.data.tags); break;
     case 'case-studies': parts.push(r.data.tagline, r.data.client_display_name, r.data.company_address, ...r.data.test_types, ...r.data.engagement_items.map((e) => e.title)); break;
-    case 'team': parts.push(r.data.designation, r.data.department, ...r.data.skills, ...r.data.certifications); break;
+    case 'team': parts.push(r.data.designation); break;
     case 'services': parts.push(r.data.description, ...r.data.subDomains.map((s) => s.title)); break;
     case 'reports': parts.push(r.data.description, r.data.category); break;
     case 'partnerships': parts.push(r.data.tag, r.data.summary); break;
@@ -52,7 +52,7 @@ function subtitle(r: ContentRecord) {
     case 'methodology': return [r.data.category, r.data.tags.slice(0, 3).map((t) => `#${t}`).join(' ')].filter(Boolean).join(' · ');
     case 'case-studies': return r.data.tagline || '';
     case 'reports': return [r.data.category, r.data.file_url ? 'PDF deliverable' : 'No PDF attached', r.data.is_gated ? 'Email-gated' : 'Public download'].filter(Boolean).join(' · ');
-    case 'team': return [r.data.designation, r.data.department, r.data.show_on_site ? '' : 'hidden from site'].filter(Boolean).join(' · ');
+    case 'team': return [r.data.designation, r.data.show_on_site ? '' : 'hidden from site'].filter(Boolean).join(' · ');
     case 'partnerships': return r.data.tag;
     case 'careers': return [r.data.location, r.data.employment_type].filter(Boolean).join(' · ');
     case 'testimonials': return [r.data.role, r.data.company].filter(Boolean).join(' · ');
