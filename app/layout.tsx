@@ -9,7 +9,15 @@ import CustomCursor from '@/components/CustomCursor';
 import './globals.css';
 
 /** Administrative app is never indexed by search engines. */
-export const metadata: Metadata = { title: 'Cyenetic Admin', description: 'Cyenetic staff operations', robots: { index: false, follow: false }, icons: { icon: '/favicon.svg' } };
+export const metadata: Metadata = {
+  title: 'Cyenetic Admin',
+  description: 'Cyenetic staff operations',
+  robots: { index: false, follow: false },
+  icons: {
+    icon: { url: '/favicon.png', type: 'image/png' },
+    apple: '/favicon.png',
+  },
+};
 const themeScript = `try{if(localStorage.getItem('${themeKey}')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
 /** Dynamic rendering applies the per-request nonce, including to the pre-paint theme script. */
 export default async function RootLayout({ children }: { children: ReactNode }) {
