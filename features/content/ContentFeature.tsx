@@ -59,13 +59,10 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
     if (!servicesState.data || (kind !== 'case-studies' && kind !== 'testimonials')) return [];
     const options = servicesState.data.flatMap((record) => {
       if (record.kind !== 'services') return [];
-      if (kind === 'testimonials') {
-        return [
-          { value: record.data.title, label: record.data.title },
-          ...record.data.subDomains.map((sub) => ({ value: sub.title, label: sub.title })),
-        ];
-      }
-      return record.data.subDomains.map((sub) => ({ value: sub.slug, label: sub.title }));
+      return record.data.subDomains.map((sub) => ({
+        value: kind === 'testimonials' ? sub.title : sub.slug,
+        label: sub.title,
+      }));
     });
     const seen = new Set<string>();
     return options.filter((opt) => {

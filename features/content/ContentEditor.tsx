@@ -9,6 +9,62 @@ import { caseStudySectors, contentInput, editorStatuses, statusSchema, type Cont
 import type { ContentRecord } from '@/services/api';
 import KindForm from './KindForm';
 
+function SubServiceChecklist({
+  label: title,
+  hint,
+  options,
+  selectedValues,
+  error,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  options: readonly { value: string; label: string }[];
+  selectedValues: readonly string[];
+  error?: string;
+  onChange: (next: string[]) => void;
+}) {
+  const merged = [
+    ...options,
+    ...selectedValues
+      .filter((s) => !options.some((opt) => opt.value === s))
+      .map((s) => ({ value: s, label: s })),
+  ];
+  return (
+    <div>
+      <span className="cye-label block text-muted">{title}</span>
+      <p className="mt-1 text-[11px] text-subtle">{hint}</p>
+      <ul className="mt-2 max-h-52 space-y-1 overflow-y-auto border border-line bg-paper p-2.5">
+        {merged.map((opt) => {
+          const checked = selectedValues.includes(opt.value);
+          return (
+            <li key={opt.value}>
+              <label className="flex cursor-pointer items-center gap-2.5 px-1.5 py-1 text-xs text-ink hover:bg-surface">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => {
+                    const next = checked
+                      ? selectedValues.filter((s) => s !== opt.value)
+                      : [...selectedValues, opt.value];
+                    onChange(next);
+                  }}
+                  className="h-3.5 w-3.5 accent-[var(--accent)]"
+                />
+                <span>{opt.label}</span>
+              </label>
+            </li>
+          );
+        })}
+        {merged.length === 0 && (
+          <li className="px-1.5 py-1 text-xs text-subtle">No sub-services published yet.</li>
+        )}
+      </ul>
+      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+    </div>
+  );
+}
+
 /** Two-column CMS editor: product form left, publication settings right; validates before saving and keeps the optimistic version. */
 export default function ContentEditor({ initial, canPublish, onSave, onClose, updatedAt, sectorOptions, subServiceOptions }: {
   initial: ContentInput; canPublish: boolean; onSave: (value: ContentInput) => Promise<ContentRecord>; onClose?: () => void; updatedAt?: string; sectorOptions?: readonly string[]; subServiceOptions?: readonly { value: string; label: string }[];
@@ -120,84 +176,24 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
           </div>
         )}
         {input.kind === 'case-studies' && (
-          <div>
-            <span className="cye-label block text-muted">Sub-service tags</span>
-            <p className="mt-1 text-[11px] text-subtle">Tagged case studies appear on those sub-service pages.</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {[
-                ...(subServiceOptions ?? []),
-                ...input.data.sub_services
-                  .filter((s) => !(subServiceOptions ?? []).some((opt) => opt.value === s))
-                  .map((s) => ({ value: s, label: s })),
-              ].map((opt) => {
-                const selected = input.data.sub_services.includes(opt.value);
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      const next = selected
-                        ? input.data.sub_services.filter((s) => s !== opt.value)
-                        : [...input.data.sub_services, opt.value];
-                      change({ ...input, data: { ...input.data, sub_services: next } });
-                    }}
-                    className={`border px-2 py-1 font-mono text-[11px] transition-colors ${
-                      selected
-                        ? 'border-accent bg-accent/15 text-accent-strong'
-                        : 'border-line bg-paper text-muted hover:text-ink'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-              {(subServiceOptions?.length ?? 0) === 0 && input.data.sub_services.length === 0 && (
-                <span className="text-xs text-subtle">No sub-services published yet.</span>
-              )}
-            </div>
-            {errors.sub_services && <p className="mt-1 text-xs text-danger">{errors.sub_services}</p>}
-          </div>
+          <SubServiceChecklist
+            label="Sub-service tags"
+            hint="Tagged case studies appear on those sub-service pages."
+            options={subServiceOptions ?? []}
+            selectedValues={input.data.sub_services}
+            error={errors.sub_services}
+            onChange={(sub_services) => change({ ...input, data: { ...input.data, sub_services } })}
+          />
         )}
         {input.kind === 'testimonials' && (
-          <div>
-            <span className="cye-label block text-muted">Service tags</span>
-            <p className="mt-1 text-[11px] text-subtle">Filterable on the public Testimonials page.</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {[
-                ...(subServiceOptions ?? []),
-                ...input.data.services
-                  .filter((s) => !(subServiceOptions ?? []).some((opt) => opt.value === s))
-                  .map((s) => ({ value: s, label: s })),
-              ].map((opt) => {
-                const selected = input.data.services.includes(opt.value);
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      const next = selected
-                        ? input.data.services.filter((s) => s !== opt.value)
-                        : [...input.data.services, opt.value];
-                      change({ ...input, data: { ...input.data, services: next } });
-                    }}
-                    className={`border px-2 py-1 font-mono text-[11px] transition-colors ${
-                      selected
-                        ? 'border-accent bg-accent/15 text-accent-strong'
-                        : 'border-line bg-paper text-muted hover:text-ink'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-              {(subServiceOptions?.length ?? 0) === 0 && input.data.services.length === 0 && (
-                <span className="text-xs text-subtle">No services published yet.</span>
-              )}
-            </div>
-            {errors.services && <p className="mt-1 text-xs text-danger">{errors.services}</p>}
-          </div>
+          <SubServiceChecklist
+            label="Service tags"
+            hint="Filterable on the public Testimonials page."
+            options={subServiceOptions ?? []}
+            selectedValues={input.data.services}
+            error={errors.services}
+            onChange={(services) => change({ ...input, data: { ...input.data, services } })}
+          />
         )}
         <Select label="Publication status" value={input.status} onChange={(e) => change({ ...input, status: statusSchema.parse(e.target.value) })}
           options={statuses.map((s) => ({ value: s, label: label(s) }))} hint={canPublish ? 'Only Published is public. On hold, Approved and Scheduled stay hidden; no scheduler runs yet.' : 'Content Editors save drafts, put them on hold or send them for review.'} />
