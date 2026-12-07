@@ -56,5 +56,5 @@ export const contentMeta: Record<ContentKind, { title: string; singular: string;
   partnerships: { title: 'Partnerships', singular: 'partnership domain', description: 'Partnership domains and strategic alliance pillars shown on the public Partnership page.' },
   careers: { title: 'Careers', singular: 'open position', description: 'Open roles and requisitions listed on the public Careers page.' },
   testimonials: { title: 'Testimonials', singular: 'testimonial', description: 'Client quotes and security leadership endorsements shown on /testimonials.' },
-  industries: { title: 'Industries & Sectors', singular: 'industry', description: 'Industries We Serve in the public navbar, /industries directory, and Case Study sector dropdown.' },
+  industries: { title: 'Industries', singular: 'industry', description: 'Industries We Serve in the public navbar, /industries directory, and Case Study sector dropdown.' },
 };

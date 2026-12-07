@@ -8,7 +8,7 @@ export default function IndustryForm({ value, onChange, errors }: FormProps<'ind
   return (
     <div className="space-y-5">
       <Input
-        label="Industry / Sector name"
+        label="Industry name"
         required
         maxLength={120}
         value={value.title}
