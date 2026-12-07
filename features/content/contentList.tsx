@@ -29,6 +29,9 @@ export function searchText(r: ContentRecord) {
     case 'careers': parts.push(r.data.employment_type, r.data.location, r.data.summary, r.data.requirements); break;
     case 'testimonials': parts.push(r.data.role, r.data.company, r.data.quote); break;
     case 'industries': parts.push(r.data.headline, r.data.summary, ...r.data.compliance); break;
+    case 'cves': parts.push(r.data.cve_id, r.data.severity, r.data.affected_system, r.data.cvss_score); break;
+    case 'compliance': parts.push(r.data.framework_label, r.data.hero_title, r.data.hero_subtitle); break;
+    case 'strategic-readiness': parts.push(r.data.hero_title, r.data.hero_subtitle, r.data.cost_title); break;
     case 'partnership-pages': parts.push(r.data.content_json); break;
     case 'site-copy': parts.push(r.data.content_json); break;
   }
@@ -59,6 +62,9 @@ function subtitle(r: ContentRecord) {
     case 'careers': return [r.data.location, r.data.employment_type].filter(Boolean).join(' · ');
     case 'testimonials': return [r.data.role, r.data.company].filter(Boolean).join(' · ');
     case 'industries': return r.data.compliance.slice(0, 3).join(' · ') || r.data.headline;
+    case 'cves': return [r.data.cve_id, `${r.data.severity} (${r.data.cvss_score})`, r.data.affected_system].filter(Boolean).join(' · ');
+    case 'compliance': return [r.data.framework_label, r.data.hero_title].filter(Boolean).join(' · ');
+    case 'strategic-readiness': return r.data.hero_subtitle;
     case 'partnership-pages': return 'Editable public page configuration';
     case 'site-copy': return 'Shared page and component copy bundle';
     default: return '';

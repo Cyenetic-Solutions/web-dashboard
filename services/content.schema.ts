@@ -25,7 +25,7 @@ export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercas
 export const kinds = [
   'services', 'posts', 'case-studies', 'reports', 'team',
   'cyber-news', 'handbooks', 'whitepapers', 'webinars', 'methodology',
-  'partnerships', 'careers', 'testimonials', 'industries', 'partnership-pages', 'site-copy',
+  'partnerships', 'careers', 'testimonials', 'industries', 'cves', 'compliance', 'strategic-readiness', 'partnership-pages', 'site-copy',
 ] as const;
 export const kindSchema = z.enum(kinds);
 /** Workflow states. `on_hold` and `approved` are editorial states that stay hidden from the public site like drafts. */
@@ -182,7 +182,7 @@ const team = z.object({
 }).strict();
 const partnership = z.object({
   title: short(160),
-  tag: short(100),
+  tag: short(300),
   summary: text,
   sort_order: z.number().int().nonnegative().default(0),
 }).strict();
@@ -211,6 +211,45 @@ const industryDoc = z.object({
   compliance: list(short(80), 15),
   sort_order: z.number().int().nonnegative().default(0),
 }).strict();
+const cveDoc = z.object({
+  cve_id: short(40),
+  title: short(300),
+  severity: z.enum(['Critical', 'High', 'Medium', 'Low']),
+  cvss_score: short(20),
+  affected_system: short(200),
+  disclosure_date: z.iso.date(),
+  nvd_url: https,
+  cve_org_url: https,
+  sort_order: z.number().int().nonnegative().default(0),
+}).strict();
+const complianceDoc = z.object({
+  title: short(160),
+  framework_label: short(120),
+  hero_title: short(240),
+  hero_subtitle: short(1000),
+  why_paragraphs: list(text, 10),
+  who_needs_paragraph: text,
+  scope_paragraph: text,
+  what_we_test: list(text, 20),
+  what_we_dont: list(text, 20),
+  mapping_rows: z.array(z.object({ requirement: short(200), whatWeTest: text, evidence: text }).strict()).max(20).default([]),
+  faqs: z.array(z.object({ question: text, answer: text }).strict()).max(20).default([]),
+  sort_order: z.number().int().nonnegative().default(0),
+}).strict();
+const strategicDoc = z.object({
+  title: short(160),
+  hero_title: short(240),
+  hero_subtitle: short(1000),
+  cost_title: short(240),
+  cost_intro: text,
+  skipping_costs: z.array(z.object({ title: short(200), description: text }).strict()).max(10).default([]),
+  other_side_intro: text,
+  other_side_questions: z.array(z.object({ stakeholder: short(200), question: text }).strict()).max(10).default([]),
+  when_items: z.array(z.object({ title: short(200), timing: short(200), description: text }).strict()).max(10).default([]),
+  what_we_test: list(text, 20),
+  faqs: z.array(z.object({ question: text, answer: text }).strict()).max(20).default([]),
+  sort_order: z.number().int().nonnegative().default(0),
+}).strict();
 
 const base = { slug, status: statusSchema, version: z.number().int().nonnegative() };
 const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminatedUnion('kind', [
@@ -228,6 +267,9 @@ const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminate
   z.object({ ...base, kind: z.literal('careers'), data: career }).strict(),
   z.object({ ...base, kind: z.literal('testimonials'), data: testimonialDoc }).strict(),
   z.object({ ...base, kind: z.literal('industries'), data: industryDoc }).strict(),
+  z.object({ ...base, kind: z.literal('cves'), data: cveDoc }).strict(),
+  z.object({ ...base, kind: z.literal('compliance'), data: complianceDoc }).strict(),
+  z.object({ ...base, kind: z.literal('strategic-readiness'), data: strategicDoc }).strict(),
   z.object({ ...base, kind: z.literal('partnership-pages'), data: z.object({ title: short(160), content_json: partnershipPageJson }).strict() }).strict(),
   z.object({ ...base, kind: z.literal('site-copy'), data: z.object({ title: short(160), content_json: siteCopyJson }).strict() }).strict(),
 ]).refine((item) => item.kind !== 'services' || item.slug === item.data.slug, 'Domain slug must match record slug');

@@ -20,7 +20,7 @@ import { ImageUploadProvider } from './ImageField';
 type Filter = 'all' | ContentStatus;
 /** Drops the server timestamp so a listed record can be edited or re-saved as input. */
 function strip(record: ContentRecord): ContentInput { const { updatedAt, ...input } = record; void updatedAt; return input; }
-const order = (r: ContentRecord) => (r.kind === 'team' || r.kind === 'industries' ? r.data.sort_order : 0);
+const order = (r: ContentRecord) => (r.kind === 'team' || r.kind === 'industries' || r.kind === 'cves' || r.kind === 'partnerships' || r.kind === 'compliance' || r.kind === 'strategic-readiness' ? r.data.sort_order : 0);
 
 /** CMS collection: status tabs with counts, search, responsive list with edit/delete actions, team ordering and the product editor. */
 export default function ContentFeature({ kind }: { kind: ContentKind }) {
