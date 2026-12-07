@@ -8,6 +8,8 @@ import ServiceForm from './forms/ServiceForm';
 import TeamForm from './forms/TeamForm';
 import TestimonialForm from './forms/TestimonialForm';
 import IndustryForm from './forms/IndustryForm';
+import PartnershipPageForm from './forms/PartnershipPageForm';
+import SiteCopyForm from './forms/SiteCopyForm';
 
 /** Selects the product form for a content kind while keeping the discriminated union intact. */
 export default function KindForm({ input, onChange, errors }: { input: ContentInput; onChange: (input: ContentInput) => void; errors: Record<string, string> }) {
@@ -26,5 +28,7 @@ export default function KindForm({ input, onChange, errors }: { input: ContentIn
     case 'careers': return <CareerForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'testimonials': return <TestimonialForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'industries': return <IndustryForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
+    case 'partnership-pages': return <PartnershipPageForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
+    case 'site-copy': return <SiteCopyForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
   }
 }

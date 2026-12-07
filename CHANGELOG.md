@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-07
+
+- Aligned the Team editor and contract with `/team/{slug}` profiles: removed department, certification, specialization and additional-link fields; retained identity, bio, portrait, LinkedIn, visibility and order.
+
+## 2026-12-07
+
+- Updated the Partnership page CMS template and schema for the contact-page CTA and removed the Apply Now section fields; legacy form options remain accepted for older saved records.
+
+## 2026-12-07
+
+- Added Partnership Page and Site Copy workspaces for editing validated, versioned content from the dashboard.
+
 ## 2026-11-14
 
 - Aligned the dashboard with the live API (`Cyenetic-Solutions/web-backend` main, at api.cyenetic.com). Sign-in now works with its contract: no `codeRequired` flag, display role names from `/auth/me`, and a refresh token returned in the body and sent back to `/auth/refresh` and `/auth/logout`. Both tokens stay in tab memory, so a reload signs out until the API moves the refresh token to an HttpOnly cookie. Requests no longer send cookies or `X-Requested-With`, which the live CORS policy would have refused.

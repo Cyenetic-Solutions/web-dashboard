@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { contentInput, isImageUrl, storedContent } from './content.schema';
+import partnershipPageTemplate from '../features/content/partnership-page.template.json';
+import siteCopyTemplate from '../features/content/site-copy.template.json';
 
 const caseStudy = (data: Record<string, unknown>) => ({ kind: 'case-studies', slug: 'fintech-app', status: 'draft', version: 1, data });
 const complete = {
@@ -64,6 +66,42 @@ describe('post contract', () => {
     expect(parse({ tags: Array.from({ length: 11 }, (_, i) => `t${i}`) })).toBe(false);
     expect(parse({ cover_image: { url: 'https://cdn.example.com/a.png', alt: '' } })).toBe(false);
     expect(parse({ cover_image: { url: 'https://cdn.example.com/a.png', alt: 'Diagram' }, publish_date: '2026-10-11' })).toBe(true);
+  });
+});
+
+describe('team profile contract', () => {
+  const member = { kind: 'team', slug: 'farhan-zahedi', status: 'draft', version: 0, data: {
+    title: 'Farhan Zahedi', designation: 'Managing Director', bio: 'Biography', image_url: null,
+    image_alt: '', linkedin_url: null, show_on_site: true, sort_order: 0,
+  } };
+  it('accepts person profile fields and rejects removed sections', () => {
+    expect(contentInput.safeParse(member).success).toBe(true);
+    for (const retired of ['department', 'certifications', 'skills', 'links'] as const) {
+      expect(contentInput.safeParse({ ...member, data: { ...member.data, [retired]: [] } }).success).toBe(false);
+    }
+  });
+});
+
+describe('partnership page contract', () => {
+  const document = { copy: { title: 'Partners' }, profiles: [], models: [], deliveryStandards: [], safeguards: [], onboardingSteps: [], faqs: [] };
+  const input = (content_json: string) => ({ kind: 'partnership-pages', slug: 'partnership', status: 'draft', version: 0, data: { title: 'Partnership Page', content_json } });
+  it('accepts a valid page document and rejects malformed or incomplete JSON', () => {
+    expect(contentInput.safeParse(input(JSON.stringify(partnershipPageTemplate))).success).toBe(true);
+    expect(contentInput.safeParse(input(JSON.stringify(document))).success).toBe(true);
+    expect(contentInput.safeParse(input(JSON.stringify({ ...document, applicationOptions: { categories: [], models: [], opportunities: [] } }))).success).toBe(true);
+    expect(contentInput.safeParse(input('{invalid')).success).toBe(false);
+    expect(contentInput.safeParse(input(JSON.stringify({ ...document, profiles: [{ title: 'Missing slug' }] }))).success).toBe(false);
+    expect(contentInput.safeParse(input(JSON.stringify({ ...document, copy: { callHref: 'javascript:alert(1)' } }))).success).toBe(false);
+  });
+});
+
+describe('site copy contract', () => {
+  const input = (content_json: string) => ({ kind: 'site-copy', slug: 'site', status: 'draft', version: 0, data: { title: 'Site Copy', content_json } });
+  it('accepts grouped strings and rejects invalid values and unsafe destinations', () => {
+    expect(contentInput.safeParse(input(JSON.stringify(siteCopyTemplate))).success).toBe(true);
+    expect(contentInput.safeParse(input(JSON.stringify({ home_page: { title: 'Security testing', contactHref: '/contact' } }))).success).toBe(true);
+    expect(contentInput.safeParse(input('{bad')).success).toBe(false);
+    expect(contentInput.safeParse(input(JSON.stringify({ home_page: { contactHref: 'javascript:alert(1)' } }))).success).toBe(false);
   });
 });
 

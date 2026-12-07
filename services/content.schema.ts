@@ -1,5 +1,6 @@
 import { z } from 'zod';
-
+import { partnershipPageJson } from './partnership-page.schema';
+import { siteCopyJson } from './site-copy.schema';
 const text = z.string().trim().min(1).max(10000);
 const short = (max: number) => z.string().trim().min(1, 'Required').max(max);
 const optional = (max: number) => z.string().trim().max(max);
@@ -24,7 +25,7 @@ export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercas
 export const kinds = [
   'services', 'posts', 'case-studies', 'reports', 'team',
   'cyber-news', 'handbooks', 'whitepapers', 'webinars', 'methodology',
-  'partnerships', 'careers', 'testimonials', 'industries',
+  'partnerships', 'careers', 'testimonials', 'industries', 'partnership-pages', 'site-copy',
 ] as const;
 export const kindSchema = z.enum(kinds);
 /** Workflow states. `on_hold` and `approved` are editorial states that stay hidden from the public site like drafts. */
@@ -173,13 +174,10 @@ const report = z.object({
   title: text, description: text, category: text, is_gated: z.boolean(),
   file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), cover_image: image,
 }).strict();
-/** Extra profile link such as GitHub or a personal site. */
-export const profileLinkSchema = z.object({ label: short(40), url: https }).strict();
 const team = z.object({
   title: short(120), designation: short(120), bio: text,
   image_url: imageUrl.nullable(), image_alt: optional(200).default(''), linkedin_url: https.nullable(),
-  department: optional(80).default(''), certifications: list(short(40), 15), skills: list(short(40), 10),
-  links: list(profileLinkSchema, 5), show_on_site: z.boolean().default(true),
+  show_on_site: z.boolean().default(true),
   sort_order: z.number().int().nonnegative(),
 }).strict();
 const partnership = z.object({
@@ -230,6 +228,8 @@ const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminate
   z.object({ ...base, kind: z.literal('careers'), data: career }).strict(),
   z.object({ ...base, kind: z.literal('testimonials'), data: testimonialDoc }).strict(),
   z.object({ ...base, kind: z.literal('industries'), data: industryDoc }).strict(),
+  z.object({ ...base, kind: z.literal('partnership-pages'), data: z.object({ title: short(160), content_json: partnershipPageJson }).strict() }).strict(),
+  z.object({ ...base, kind: z.literal('site-copy'), data: z.object({ title: short(160), content_json: siteCopyJson }).strict() }).strict(),
 ]).refine((item) => item.kind !== 'services' || item.slug === item.data.slug, 'Domain slug must match record slug');
 export const contentInput = documentSchema(caseStudy);
 /**

@@ -115,8 +115,8 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
     <fieldset disabled={pending} className="min-w-0 border border-line bg-surface p-4 sm:p-6"><legend className="sr-only">Content</legend><KindForm input={input} onChange={change} errors={errors} /></fieldset>
     <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
       <fieldset disabled={pending} className="space-y-4 border border-line bg-surface p-4 sm:p-5"><legend className="cye-label float-left mb-2 text-muted">Publication</legend>
-        <Input label="Slug" required className="font-mono" readOnly={input.version > 0} value={input.slug} onChange={(e) => setSlug(e.target.value)} error={errors.slug ?? errors.form}
-          hint={input.version > 0 ? 'Slugs are locked after the first save.' : 'Lowercase letters, numbers and hyphens.'} wrapperClass="clear-both" />
+        <Input label="Slug" required className="font-mono" readOnly={input.version > 0 || input.kind === 'partnership-pages' || input.kind === 'site-copy'} value={input.slug} onChange={(e) => setSlug(e.target.value)} error={errors.slug ?? errors.form}
+          hint={input.kind === 'partnership-pages' ? 'The public Partnership page uses the fixed “partnership” slug.' : input.kind === 'site-copy' ? 'The public copy bundle uses the fixed “site” slug.' : input.version > 0 ? 'Slugs are locked after the first save.' : 'Lowercase letters, numbers and hyphens.'} wrapperClass="clear-both" />
         {input.kind === 'case-studies' && (
           <div>
             {addingSector ? (

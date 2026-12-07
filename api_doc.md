@@ -308,7 +308,7 @@ Items due from yesterday up to `days` ahead (max 60), soonest first.
 
 ## Content (CMS)
 
-Versioned records for services, posts, case studies, reports and team members. Base: `/api/v1/admin/content`. `:kind` is one of `services`, `posts`, `case-studies`, `reports`, `team`; anything else is `404`.
+Versioned records for services, posts, case studies, reports, team, partnership page configuration and other editorial collections. Base: `/api/v1/admin/content`. Kinds include `services`, `posts`, `case-studies`, `reports`, `team`, `partnerships`, and `partnership-pages`; see `services/content.schema.ts` for the complete enum.
 
 ### GET `/api/v1/admin/content/:kind`
 
@@ -347,7 +347,9 @@ Rules:
 | `posts` | `title` (≤160), `summary` (≤500), `cover_image: { url, alt } \| null`, `publish_date: "YYYY-MM-DD" \| null`, `content_markdown`, `category` (≤60), `tags: string[]` (≤10, unique, lowercased), `author`, `is_featured: boolean`, `seo_title` (≤70), `seo_description` (≤160) |
 | `case-studies` | `title`, `tagline` (required), `cover_image`, `client_display_name`, `is_anonymized`, `company_quote`, `company_overview` (required), `company_address`, `company_size: "1-10" \| "11-50" \| "51-200" \| "201-1000" \| "1000+" \| null`, `test_types: string[]` (≤12), `requirement_markdown` (required), `requirement_points: string[]` (1–10), `engagement_items: { title, description }[]` (1–10), `testimonials: { quote, name, designation, company, photo }[]` (≤4), `reviews: { name, url }[]` (≤4, https) |
 | `reports` | `title`, `description`, `category`, `is_gated: boolean` |
-| `team` | `title` (name), `designation`, `bio`, `image_url \| null`, `image_alt`, `linkedin_url \| null` (https), `department`, `certifications: string[]` (≤15), `skills: string[]` (≤10), `links: { label, url }[]` (≤5, https), `show_on_site: boolean`, `sort_order: integer ≥ 0` |
+| `team` | `title` (name), `designation`, `bio`, `image_url \| null`, `image_alt`, `linkedin_url \| null` (https), `show_on_site: boolean`, `sort_order: integer ≥ 0`. Profiles publish at `/team/{slug}`; removed department, specialization, and external-link fields are ignored when reading legacy records and rejected on new writes. |
+| `partnership-pages` | `title`, `content_json`: JSON document containing optional `seoTitle` (≤70) and `seoDescription` (≤160), plus `copy`, `profiles`, `models`, `deliveryStandards`, `safeguards`, `onboardingSteps`, and `faqs`. The public page links partner enquiries to `/contact`. The backend validates the parsed document and safe link destinations before accepting it. The dashboard editor is at `/content/partnership-pages`; New loads the current template; use slug `partnership`. |
+| `site-copy` | `title`, `content_json`: grouped JSON object `{ "page_or_component": { "fieldName": "text" } }`. Only provided strings override template defaults; keys must be recognized by the frontend. Link-like field names accept safe https, mailto, in-page or local paths only. The dashboard editor is at `/content/site-copy`; New loads the current frontend copy bundle; use slug `site`. |
 
 ### GET `/api/v1/admin/audit`
 
@@ -357,7 +359,7 @@ Response `200` (**bare** array): `{ id, actor, action, createdAt, record: Conten
 
 ### Public reads
 
-Published content for the public website (services catalog, posts, case studies, team) is served by `cyenetic-backend`'s public endpoints, not by this dashboard or the dev API. Those endpoints must never return drafts, `in_review`, `on_hold`, `approved`, `scheduled` or `archived` records, or private file URLs.
+Published content for the public website is served by `cyenetic-backend`'s public endpoints, not by this dashboard or the dev API. Those endpoints must never return drafts, `in_review`, `on_hold`, `approved`, `scheduled` or `archived` records, or private file URLs. The Partnership page document is returned by `GET /api/v1/public/content/partnership-pages` after publication.
 
 ---
 

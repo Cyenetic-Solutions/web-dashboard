@@ -1,4 +1,6 @@
 import type { ContentInput, ContentKind } from '@/services/content.schema';
+import partnershipPageTemplate from './partnership-page.template.json';
+import siteCopyTemplate from './site-copy.template.json';
 /** Editable starter payloads mirror the backend contracts; no fabricated records are persisted. */
 export function newDocument(kind: ContentKind): ContentInput {
   const base = { slug: 'new-record', status: 'draft', version: 0 } as const;
@@ -23,7 +25,7 @@ export function newDocument(kind: ContentKind): ContentInput {
       testimonials: [], reviews: [] } };
     case 'reports': return { ...base, kind, data: { title: 'New sample report', description: 'Sample pentest report overview', category: 'Sample Pentest Report', is_gated: false, file_url: 'https://www.offsec.com/reports/sample-penetration-testing-report.pdf', cover_image: null } };
     case 'team': return { ...base, kind, data: { title: 'Full name', designation: 'Role', bio: 'Biography', image_url: null, image_alt: '', linkedin_url: null,
-      department: '', certifications: [], skills: [], links: [], show_on_site: true, sort_order: 0 } };
+      show_on_site: true, sort_order: 0 } };
     case 'cyber-news': return { ...base, kind, data: { title: 'New cyber news', summary: 'News summary', cover_image: null, publish_date: null, content_markdown: 'Write the advisory or report here',
       category: 'Vulnerability Advisory', tags: [], author: 'Threat Intelligence Lab', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'handbooks': return { ...base, kind, data: { title: 'New handbook', summary: 'Engineering handbook summary', cover_image: null, publish_date: null, content_markdown: 'Write handbook content here',
@@ -38,6 +40,8 @@ export function newDocument(kind: ContentKind): ContentInput {
     case 'careers': return { ...base, kind, data: { title: 'New open role', employment_type: 'Full-Time', location: 'Remote', summary: 'Describe the role responsibilities.', requirements: 'Required skills and certifications.', sort_order: 0 } };
     case 'testimonials': return { ...base, kind, data: { title: 'Client Executive', role: 'Security Leadership', company: '', quote: 'Add client testimonial quote.', photo: null, services: [], sort_order: 0 } };
     case 'industries': return { ...base, kind, data: { title: 'New Industry', headline: 'Manual penetration testing tailored for this sector.', summary: 'Describe the threat landscape and security assessment focus for this industry.', focus_areas: [], compliance: [], sort_order: 0 } };
+    case 'partnership-pages': return { ...base, kind, slug: 'partnership', data: { title: 'Partnership Page', content_json: JSON.stringify(partnershipPageTemplate, null, 2) } };
+    case 'site-copy': return { ...base, kind, slug: 'site', data: { title: 'Site Copy', content_json: JSON.stringify(siteCopyTemplate, null, 2) } };
   }
 }
 
@@ -56,5 +60,7 @@ export const contentMeta: Record<ContentKind, { title: string; singular: string;
   partnerships: { title: 'Partnerships', singular: 'partnership domain', description: 'Partnership domains and strategic alliance pillars shown on the public Partnership page.' },
   careers: { title: 'Careers', singular: 'open position', description: 'Open roles and requisitions listed on the public Careers page.' },
   testimonials: { title: 'Testimonials', singular: 'testimonial', description: 'Client quotes and security leadership endorsements shown on /testimonials.' },
-  industries: { title: 'Industries', singular: 'industry', description: 'Industries We Serve in the public navbar, /industries directory, and Case Study sector dropdown.' },
+  industries: { title: 'Industries & Sectors', singular: 'industry', description: 'Industries We Serve in the public navbar, /industries directory, and Case Study sector dropdown.' },
+  'partnership-pages': { title: 'Partnership Page', singular: 'page document', description: 'Edit the /partnership page copy, profiles, models, delivery standards, safeguards, onboarding steps and FAQ as validated JSON.' },
+  'site-copy': { title: 'Site Copy', singular: 'copy bundle', description: 'Manage all page and shared-component text in a validated JSON copy bundle. Use slug “site”; missing strings continue to use template defaults.' },
 };

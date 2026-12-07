@@ -101,8 +101,8 @@ test('case studies collect company details, requirement points, engagement, peop
 
 test('team members can be reordered from the list', async ({ page }) => {
   const member = (slug: string, title: string, sort_order: number): Saved => ({ kind: 'team', slug, status: 'published', data: {
-    title, designation: 'Pentester', bio: 'Bio', image_url: null, image_alt: '', linkedin_url: null, department: 'Offensive Security',
-    certifications: ['OSCP'], skills: [], links: [], show_on_site: true, sort_order } });
+    title, designation: 'Pentester', bio: 'Bio', image_url: null, image_alt: '', linkedin_url: null,
+    show_on_site: true, sort_order } });
   const puts = await cms(page, [member('ayesha', 'Ayesha Karim', 0), member('tanvir', 'Tanvir Hasan', 0)]);
   await navigate(page, 'Team');
   await page.getByRole('button', { name: 'Move Ayesha Karim down' }).filter({ visible: true }).click();
