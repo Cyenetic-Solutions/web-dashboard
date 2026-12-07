@@ -39,7 +39,7 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
   const canEdit = can('content:write');
   const canPublish = can('content:publish');
   const servicesState = useResource(
-    (token, signal) => (kind === 'case-studies' ? listContent('services', token, signal) : Promise.resolve([])),
+    (token, signal) => (kind === 'case-studies' || kind === 'testimonials' ? listContent('services', token, signal) : Promise.resolve([])),
     `services-for-${kind}`,
   );
   const industriesState = useResource(
@@ -56,12 +56,17 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
     return dbIndustries.length > 0 ? Array.from(new Set(dbIndustries)) : caseStudySectors;
   }, [kind, industriesState.data]);
   const subServiceOptions = useMemo(() => {
-    if (kind !== 'case-studies' || !servicesState.data) return [];
-    const options = servicesState.data.flatMap((record) =>
-      record.kind === 'services'
-        ? record.data.subDomains.map((sub) => ({ value: sub.slug, label: sub.title }))
-        : [],
-    );
+    if (!servicesState.data || (kind !== 'case-studies' && kind !== 'testimonials')) return [];
+    const options = servicesState.data.flatMap((record) => {
+      if (record.kind !== 'services') return [];
+      if (kind === 'testimonials') {
+        return [
+          { value: record.data.title, label: record.data.title },
+          ...record.data.subDomains.map((sub) => ({ value: sub.title, label: sub.title })),
+        ];
+      }
+      return record.data.subDomains.map((sub) => ({ value: sub.slug, label: sub.title }));
+    });
     const seen = new Set<string>();
     return options.filter((opt) => {
       if (seen.has(opt.value)) return false;

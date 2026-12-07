@@ -159,6 +159,46 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
             {errors.sub_services && <p className="mt-1 text-xs text-danger">{errors.sub_services}</p>}
           </div>
         )}
+        {input.kind === 'testimonials' && (
+          <div>
+            <span className="cye-label block text-muted">Service tags</span>
+            <p className="mt-1 text-[11px] text-subtle">Filterable on the public Testimonials page.</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[
+                ...(subServiceOptions ?? []),
+                ...input.data.services
+                  .filter((s) => !(subServiceOptions ?? []).some((opt) => opt.value === s))
+                  .map((s) => ({ value: s, label: s })),
+              ].map((opt) => {
+                const selected = input.data.services.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      const next = selected
+                        ? input.data.services.filter((s) => s !== opt.value)
+                        : [...input.data.services, opt.value];
+                      change({ ...input, data: { ...input.data, services: next } });
+                    }}
+                    className={`border px-2 py-1 font-mono text-[11px] transition-colors ${
+                      selected
+                        ? 'border-accent bg-accent/15 text-accent-strong'
+                        : 'border-line bg-paper text-muted hover:text-ink'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+              {(subServiceOptions?.length ?? 0) === 0 && input.data.services.length === 0 && (
+                <span className="text-xs text-subtle">No services published yet.</span>
+              )}
+            </div>
+            {errors.services && <p className="mt-1 text-xs text-danger">{errors.services}</p>}
+          </div>
+        )}
         <Select label="Publication status" value={input.status} onChange={(e) => change({ ...input, status: statusSchema.parse(e.target.value) })}
           options={statuses.map((s) => ({ value: s, label: label(s) }))} hint={canPublish ? 'Only Published is public. On hold, Approved and Scheduled stay hidden; no scheduler runs yet.' : 'Content Editors save drafts, put them on hold or send them for review.'} />
         <dl className="grid grid-cols-2 gap-3 border-t border-line pt-4 text-xs"><div><dt className="cye-label text-subtle">Version</dt><dd className="mt-1 font-mono">v{input.version}</dd></div>

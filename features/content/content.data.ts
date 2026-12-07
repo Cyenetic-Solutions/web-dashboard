@@ -36,7 +36,7 @@ export function newDocument(kind: ContentKind): ContentInput {
       category: 'Testing Framework', tags: [], author: 'Cyenetic Operations Team', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'partnerships': return { ...base, kind, data: { title: 'New partnership domain', tag: 'Strategic Alliance', summary: 'Describe this partnership ecosystem.', sort_order: 0 } };
     case 'careers': return { ...base, kind, data: { title: 'New open role', employment_type: 'Full-Time', location: 'Remote', summary: 'Describe the role responsibilities.', requirements: 'Required skills and certifications.', sort_order: 0 } };
-    case 'testimonials': return { ...base, kind, data: { title: 'Client Executive', role: 'Security Leadership', company: '', quote: 'Add client testimonial quote.', photo: null, sort_order: 0 } };
+    case 'testimonials': return { ...base, kind, data: { title: 'Client Executive', role: 'Security Leadership', company: '', quote: 'Add client testimonial quote.', photo: null, services: [], sort_order: 0 } };
     case 'industries': return { ...base, kind, data: { title: 'New Industry', headline: 'Manual penetration testing tailored for this sector.', summary: 'Describe the threat landscape and security assessment focus for this industry.', focus_areas: [], compliance: [], sort_order: 0 } };
   }
 }

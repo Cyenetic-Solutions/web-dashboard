@@ -202,6 +202,7 @@ const testimonialDoc = z.object({
   company: optional(160).default(''),
   quote: text,
   photo: image,
+  services: list(short(120), 30),
   sort_order: z.number().int().nonnegative().default(0),
 }).strict();
 const industryDoc = z.object({
