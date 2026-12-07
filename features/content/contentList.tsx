@@ -29,6 +29,8 @@ export function searchText(r: ContentRecord) {
     case 'careers': parts.push(r.data.employment_type, r.data.location, r.data.summary, r.data.requirements); break;
     case 'testimonials': parts.push(r.data.role, r.data.company, r.data.quote); break;
     case 'industries': parts.push(r.data.headline, r.data.summary, ...r.data.compliance); break;
+    case 'partnership-pages': parts.push(r.data.content_json); break;
+    case 'site-copy': parts.push(r.data.content_json); break;
   }
   return parts.filter(Boolean).join(' ').toLowerCase();
 }
@@ -57,6 +59,8 @@ function subtitle(r: ContentRecord) {
     case 'careers': return [r.data.location, r.data.employment_type].filter(Boolean).join(' · ');
     case 'testimonials': return [r.data.role, r.data.company].filter(Boolean).join(' · ');
     case 'industries': return r.data.compliance.slice(0, 3).join(' · ') || r.data.headline;
+    case 'partnership-pages': return 'Editable public page configuration';
+    case 'site-copy': return 'Shared page and component copy bundle';
     default: return '';
   }
 }

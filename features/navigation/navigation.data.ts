@@ -18,6 +18,8 @@ export const navigation: { group: string; items: NavItem[] }[] = [
     { href: '/content/methodology', title: 'Methodology', permission: 'content:read', keywords: 'framework ptes owasp nist' },
     { href: '/content/webinars', title: 'Webinars', permission: 'content:read', keywords: 'recordings threat briefings tech talks' },
     { href: '/content/partnerships', title: 'Partnerships', permission: 'content:read', keywords: 'alliances partners ecosystems' },
+    { href: '/content/partnership-pages', title: 'Partnership Page', permission: 'content:read', keywords: 'partner page copy faq commercial terms' },
+    { href: '/content/site-copy', title: 'Site Copy', permission: 'content:read', keywords: 'global strings labels text seo template copy' },
     { href: '/content/careers', title: 'Careers', permission: 'content:read', keywords: 'jobs hiring roles positions' },
     { href: '/content/testimonials', title: 'Testimonials', permission: 'content:read', keywords: 'reviews quotes clients' },
     { href: '/content/industries', title: 'Industries', permission: 'content:read', keywords: 'industries sectors verticals' },

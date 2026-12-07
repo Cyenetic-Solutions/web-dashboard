@@ -1,5 +1,6 @@
 import { z } from 'zod';
-
+import { partnershipPageJson } from './partnership-page.schema';
+import { siteCopyJson } from './site-copy.schema';
 const text = z.string().trim().min(1).max(10000);
 const short = (max: number) => z.string().trim().min(1, 'Required').max(max);
 const optional = (max: number) => z.string().trim().max(max);
@@ -24,7 +25,7 @@ export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercas
 export const kinds = [
   'services', 'posts', 'case-studies', 'reports', 'team',
   'cyber-news', 'handbooks', 'whitepapers', 'webinars', 'methodology',
-  'partnerships', 'careers', 'testimonials', 'industries',
+  'partnerships', 'careers', 'testimonials', 'industries', 'partnership-pages', 'site-copy',
 ] as const;
 export const kindSchema = z.enum(kinds);
 /** Workflow states. `on_hold` and `approved` are editorial states that stay hidden from the public site like drafts. */
@@ -227,6 +228,8 @@ const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminate
   z.object({ ...base, kind: z.literal('careers'), data: career }).strict(),
   z.object({ ...base, kind: z.literal('testimonials'), data: testimonialDoc }).strict(),
   z.object({ ...base, kind: z.literal('industries'), data: industryDoc }).strict(),
+  z.object({ ...base, kind: z.literal('partnership-pages'), data: z.object({ title: short(160), content_json: partnershipPageJson }).strict() }).strict(),
+  z.object({ ...base, kind: z.literal('site-copy'), data: z.object({ title: short(160), content_json: siteCopyJson }).strict() }).strict(),
 ]).refine((item) => item.kind !== 'services' || item.slug === item.data.slug, 'Domain slug must match record slug');
 export const contentInput = documentSchema(caseStudy);
 /**

@@ -1,0 +1,189 @@
+{
+  "copy": {
+    "label01": "01",
+    "kicker": "PARTNER PROGRAM",
+    "title": "OFFENSIVE SECURITY, BUILT FOR YOUR CLIENT PORTFOLIO.",
+    "description": "Expand your advisory, managed service, or engineering offerings with independent Vulnerability Assessment and Penetration Testing (VAPT) across web applications, APIs, mobile binaries, cloud infrastructure, Web3, and AI/LLM systems. Backed by our Tri-Team Penetration Testing methodology, we help your clients uncover 56% more vulnerabilities without adding full-time offensive headcount.",
+    "becomePartner": "Become a Partner",
+    "bookCall": "Book a 30-Min Partner Call",
+    "callHref": "https://cal.com/cyenetic/30min",
+    "label02": "02",
+    "profilesKicker": "WHO WE PARTNER WITH",
+    "profilesHeading": "BUILT FOR IMPLEMENTERS, ADVISORS, AND ENGINEERING TEAMS.",
+    "profilesIntro": "Cyenetic collaborates with compliance implementers, managed service providers, and technical agencies to deliver conflict-free penetration testing. To preserve strict audit independence, we partner exclusively with implementation and advisory teams rather than external statutory audit firms.",
+    "targetPartners": "TARGET PARTNERS",
+    "partnerValue": "PARTNER VALUE",
+    "label03": "03",
+    "modelsKicker": "PARTNERSHIP MODELS",
+    "modelsHeading": "TWO TRANSPARENT COMMERCIAL FRAMEWORKS.",
+    "modelsIntro": "Select the engagement structure that matches your client relationships and operational bandwidth. Switch or combine models per deal as your practice grows.",
+    "referralModel": "Referral Partner",
+    "resellerModel": "Reseller Partner",
+    "dimension": "Operational Dimension",
+    "label04": "04",
+    "deliveryKicker": "CLIENT DELIVERABLES",
+    "deliveryHeading": "WHAT YOUR CLIENTS RECEIVE ON EVERY ENGAGEMENT.",
+    "deliveryIntro": "Every partner-originated assessment follows OWASP Top 10, PTES, NIST SP 800-115, and MITRE ATT&CK standards, giving your clients verifiable technical proof.",
+    "label05": "05",
+    "safeguardsKicker": "PARTNER PROTECTIONS",
+    "safeguardsHeading": "CONTRACTUAL SAFEGUARDS AND PRE-SALES SUPPORT.",
+    "safeguardsIntro": "We structure every partnership around clear commercial boundaries and hands-on technical enablement so you can close security engagements with confidence.",
+    "label06": "06",
+    "onboardingKicker": "HOW TO START",
+    "onboardingHeading": "FOUR STEPS TO LAUNCH YOUR PRACTICE.",
+    "onboardingIntro": "Move from initial application to active deal registration in days.",
+    "label07": "07",
+    "faqKicker": "PARTNER FAQ",
+    "faqHeading": "COMMON QUESTIONS FROM PROSPECTIVE PARTNERS."
+  },
+  "profiles": [
+    {
+      "slug": "compliance-readiness-implementers",
+      "title": "Compliance & Readiness Implementers",
+      "targetPartners": "ISO 27001 implementation consultants, SOC 2 readiness firms, PCI DSS advisors, and GRC risk consultancies.",
+      "partnerValue": "Provide clients with independent, audit-ready penetration testing reports and Letters of Attestation for certification readiness without independence conflicts."
+    },
+    {
+      "slug": "vciso-privacy-advisors",
+      "title": "vCISOs & Privacy Advisors",
+      "targetPartners": "Fractional CISOs, Data Protection Officers (DPO-as-a-Service), and GDPR, DPDP, or PPPL privacy consultants.",
+      "partnerValue": "Reinforce security governance and data-protection roadmaps with empirical vulnerability validation across production applications and databases."
+    },
+    {
+      "slug": "managed-security-incident-response",
+      "title": "Managed Security & Incident Response",
+      "targetPartners": "MSPs, MSSPs, SOC/MDR providers, SIEM operators, and Incident Response / DFIR firms.",
+      "partnerValue": "Deliver on-demand offensive penetration testing and post-incident breach verification without recruiting or maintaining an internal red team."
+    },
+    {
+      "slug": "software-product-engineering",
+      "title": "Software & Product Engineering Agencies",
+      "targetPartners": "Custom software development companies, mobile app studios, and web or digital agencies.",
+      "partnerValue": "Validate client builds before release with Tri-Team Penetration Testing and step-by-step Video PoCs engineers can reproduce and patch quickly."
+    },
+    {
+      "slug": "cloud-devops-hosting",
+      "title": "Cloud, DevOps & Hosting Providers",
+      "targetPartners": "DevOps consultancies, cloud architects, managed hosting providers, and data center operators.",
+      "partnerValue": "Harden client cloud perimeters, Kubernetes clusters, and CI/CD pipelines through targeted external and internal infrastructure assessments."
+    },
+    {
+      "slug": "risk-insurance-transaction-advisors",
+      "title": "Risk, Insurance & Transaction Advisors",
+      "targetPartners": "Cyber insurance brokers, risk advisors, and technical due diligence teams.",
+      "partnerValue": "Run rapid pre-underwriting and pre-M&A security assessments to quantify technical exposure before policy binding or deal close."
+    }
+  ],
+  "models": [
+    {
+      "dimension": "Best For",
+      "referral": "Independent consultants, vCISOs, and advisors making warm introductions",
+      "reseller": "MSPs, MSSPs, and agencies owning the primary client contract"
+    },
+    {
+      "dimension": "Client Relationship",
+      "referral": "Cyenetic manages technical scoping, proposals, and delivery",
+      "reseller": "You retain direct ownership of the client relationship and retail pricing"
+    },
+    {
+      "dimension": "Contracting & Invoicing",
+      "referral": "Cyenetic contracts with and bills the end client directly",
+      "reseller": "Cyenetic bills you at wholesale partner rates; you bill the end client"
+    },
+    {
+      "dimension": "Compensation Model",
+      "referral": "Commission on initial project fees plus 12-month follow-on engagements",
+      "reseller": "Custom retail margin built on top of discounted wholesale rates"
+    },
+    {
+      "dimension": "Post-Sale Workload",
+      "referral": "Zero delivery, coordination, or account management overhead",
+      "reseller": "You manage client communications; Cyenetic executes all testing"
+    }
+  ],
+  "deliveryStandards": [
+    {
+      "code": "F.01",
+      "title": "Tri-Team Penetration Testing",
+      "description": "Three independent sub-teams test the same scope simultaneously without sharing notes or findings during active testing, uncovering approximately 56% more vulnerabilities than single-team assessments."
+    },
+    {
+      "code": "F.02",
+      "title": "Walkthrough Video PoCs",
+      "description": "Every verified High and Critical vulnerability includes a step-by-step video Proof of Concept alongside an Executive Summary, Comprehensive Technical Report, and Letter of Attestation (LoA)."
+    },
+    {
+      "code": "F.03",
+      "title": "Rapid Alert",
+      "description": "When engineers identify an actively exploitable critical flaw posing immediate business risk, we issue an emergency alert within 30 minutes rather than waiting for final report delivery."
+    },
+    {
+      "code": "F.04",
+      "title": "90-Minute Live War Room",
+      "description": "Your clients and engineering teams meet directly with our pentesters to triage findings, review exploit mechanics, and align on remediation."
+    },
+    {
+      "code": "F.05",
+      "title": "Complimentary Verification Retesting",
+      "description": "After developers apply security patches, Cyenetic retests every remediated vulnerability at no extra cost and updates the final attestation report."
+    }
+  ],
+  "safeguards": [
+    {
+      "title": "Strict 12-Month Non-Circumvention",
+      "description": "Cyenetic never bypasses a partner to solicit or contract directly with an introduced client during an active Statement of Work or for 12 months following completion."
+    },
+    {
+      "title": "Free Pre-Sales Scoping & RoE Drafting",
+      "description": "Reseller partners receive complimentary technical scoping calls, effort estimates, and Rules of Engagement documentation to accelerate client sign-off."
+    },
+    {
+      "title": "Clear Audit & Compliance Boundaries",
+      "description": "Cyenetic supplies technical vulnerability validation and attestation evidence. GRC consulting, remediation engineering, and statutory audits remain with your firm."
+    },
+    {
+      "title": "Predictable Net-30 Commercial Terms",
+      "description": "Referral commissions disburse within 30 days of cleared client funds, and Reseller SOWs use clear Net-30 milestone billing in USD or BDT."
+    }
+  ],
+  "onboardingSteps": [
+    {
+      "number": "01",
+      "title": "Apply",
+      "description": "Submit your organization profile and select your preferred Referral or Reseller track."
+    },
+    {
+      "number": "02",
+      "title": "Align & Sign",
+      "description": "Review Schedule A commission or wholesale discount tiers and execute the Strategic Partnership Agreement."
+    },
+    {
+      "number": "03",
+      "title": "Enable",
+      "description": "Access sanitized sample VAPT reports, service scope sheets, and your direct Cyenetic scoping channel."
+    },
+    {
+      "number": "04",
+      "title": "Launch",
+      "description": "Register your first client opportunity or request pre-sales technical scoping support."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can we co-brand or present the penetration testing deliverables to our client?",
+      "answer": "Yes. Under the Reseller tier, deliverables can feature dual attribution or follow agreed partner presentation protocols acknowledging Cyenetic as the specialized offensive testing team."
+    },
+    {
+      "question": "How quickly are referral commissions paid out?",
+      "answer": "Referral commissions are disbursed within 30 calendar days after Cyenetic receives cleared funds from the referred client, covering the initial engagement and follow-on engagements within 12 months."
+    },
+    {
+      "question": "Does Cyenetic compete with our GRC, vCISO, or remediation services?",
+      "answer": "No. Cyenetic focuses on independent offensive penetration testing and verification retesting. We do not sell compliance consulting, managed IT, or remediation engineering."
+    },
+    {
+      "question": "What assets and compliance frameworks do your assessments cover?",
+      "answer": "We test web applications, REST/GraphQL APIs, iOS/Android mobile apps, desktop software, external/internal networks, AWS/Azure/GCP cloud environments, Kubernetes, CI/CD pipelines, Web3 smart contracts, and AI/LLM systems—structured for SOC 2, ISO 27001, PCI DSS, HIPAA, GDPR, DORA, and NIS2 readiness."
+    }
+  ]
+}
