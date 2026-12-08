@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { Input, Switch, Textarea } from '@/components/ui/Field';
+import UploadProgress from '@/components/ui/UploadProgress';
 import ImageField, { usePdfUpload } from '../ImageField';
+import type { UploadStage } from '@/services/media';
 import type { FormProps } from './types';
 
 const sampleNetPdfs = [
@@ -36,21 +38,23 @@ export default function ReportForm({ value, onChange, errors }: FormProps<'repor
   const hasPdf = Boolean(value.file_url && value.file_url.trim().length > 0);
   const uploadPdf = usePdfUpload();
   const pdfPicker = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [uploadStatus, setUploadStatus] = useState<{ stage: UploadStage; percent: number } | null>(null);
   const [uploadError, setUploadError] = useState('');
 
   async function handlePdfPick(file: File) {
     setUploadError('');
-    setProgress(0);
-    setUploading(true);
+    setUploadStatus({ stage: 'uploading', percent: 0 });
     try {
-      const url = await uploadPdf(file, (fraction) => setProgress(Math.round(fraction * 100)));
+      const url = await uploadPdf(
+        file,
+        (fraction) => setUploadStatus((prev) => ({ stage: prev?.stage ?? 'uploading', percent: Math.round(fraction * 100) })),
+        (stage) => setUploadStatus((prev) => ({ stage, percent: stage === 'scanning' ? 100 : (prev?.percent ?? 0) })),
+      );
       onChange({ ...value, file_url: url });
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'PDF upload failed');
     } finally {
-      setUploading(false);
+      setUploadStatus(null);
       if (pdfPicker.current) pdfPicker.current.value = '';
     }
   }
@@ -170,10 +174,14 @@ export default function ReportForm({ value, onChange, errors }: FormProps<'repor
             <Button
               type="button"
               variant="secondary"
-              loading={uploading}
+              loading={uploadStatus !== null}
               onClick={() => pdfPicker.current?.click()}
             >
-              {uploading ? `Uploading ${progress}%` : 'Upload PDF'}
+              {uploadStatus
+                ? uploadStatus.stage === 'scanning'
+                  ? 'Scanning...'
+                  : `Uploading ${uploadStatus.percent}%`
+                : 'Upload PDF'}
             </Button>
             <input
               ref={pdfPicker}
@@ -188,6 +196,7 @@ export default function ReportForm({ value, onChange, errors }: FormProps<'repor
             />
           </div>
         </div>
+        {uploadStatus && <UploadProgress stage={uploadStatus.stage} percent={uploadStatus.percent} />}
         {uploadError && (
           <p role="alert" className="text-xs text-danger">
             {uploadError}

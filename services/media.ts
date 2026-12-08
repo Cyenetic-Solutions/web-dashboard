@@ -23,14 +23,24 @@ export async function mediaUrl(id: string, token: string) {
 export async function updateMedia(id: string, altText: string, token: string) {
   return parseDataOrBare(mediaSchema, await request(`/api/v1/admin/media/${encodeURIComponent(id)}`, { token, method: 'PATCH', body: { altText } }));
 }
+export type UploadStage = 'uploading' | 'scanning';
+
 /** Multipart upload with progress; the API validates magic bytes and size and stores the file. The live API reads `purpose` from the query string only. */
-export function uploadMedia(file: File, purpose: (typeof purposes)[number], token: string, onProgress: (fraction: number) => void) {
+export function uploadMedia(
+  file: File,
+  purpose: (typeof purposes)[number],
+  token: string,
+  onProgress: (fraction: number) => void,
+  onStage?: (stage: UploadStage) => void,
+) {
   return new Promise<MediaAsset>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const form = new FormData(); form.append('file', file);
     xhr.open('POST', `${apiBase}/api/v1/admin/media${query({ purpose })}`);
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    onStage?.('uploading');
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    xhr.upload.onload = () => { onProgress(1); onStage?.('scanning'); };
     xhr.onerror = () => reject(new ApiError(0, 'Upload failed: the API could not be reached.', 'NETWORK'));
     xhr.onload = () => {
       let payload: unknown = null; try { payload = JSON.parse(xhr.responseText); } catch { payload = null; }
