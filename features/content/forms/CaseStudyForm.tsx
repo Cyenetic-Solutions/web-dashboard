@@ -23,6 +23,7 @@ const sections = [
   ['cs-solution', 'The Solution'],
   ['cs-clean-scans', 'Automated Scans'],
   ['cs-findings', 'Key Findings'],
+  ['cs-graphs', 'Metrics & Graphs'],
   ['cs-result', 'Result & Remediation'],
 ] as const;
 
@@ -92,12 +93,16 @@ export default function CaseStudyForm({ value, onChange, errors }: FormProps<'ca
     <Section id="cs-findings" n={6} title="6. Key Findings">
       <Textarea label="Findings summary" rows={3} maxLength={2000} value={value.findings_summary ?? ''} onChange={(e) => set({ findings_summary: e.target.value })}
         error={errors.findings_summary} hint="Summary of total vulnerabilities discovered and triage." />
-      <CaseStudyGraphsEditor value={value} set={set} errors={errors} />
       <CaseStudyKeyFindings value={value} set={set} errors={errors} />
     </Section>
 
-    {/* 7. The Result and Remediation */}
-    <Section id="cs-result" n={7} title="7. The Result and Remediation">
+    {/* 7. Vulnerability Metrics & Graphs */}
+    <Section id="cs-graphs" n={7} title="7. Vulnerability Metrics & Graphs">
+      <CaseStudyGraphsEditor value={value} set={set} errors={errors} />
+    </Section>
+
+    {/* 8. The Result and Remediation */}
+    <Section id="cs-result" n={8} title="8. The Result and Remediation">
       <MarkdownEditor label="Remediation summary & patch details" rows={6} value={value.result_markdown ?? ''} onChange={(result_markdown) => set({ result_markdown })}
         error={errors.result_markdown} hint="Describe the 14-day remediation turnaround, Terraform diffs, and verification retest." />
       <CaseStudyRemediations value={value} set={set} errors={errors} />

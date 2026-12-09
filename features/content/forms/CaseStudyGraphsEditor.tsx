@@ -56,10 +56,27 @@ export function DonutChart({ slices, size = 130 }: { slices: { label: string; co
   );
 }
 
+const defaultCategories = [
+  { category: 'Access Control', count: 2, color: '#2563EB' },
+  { category: 'File Upload & XML', count: 2, color: '#DC2626' },
+  { category: 'XSS Injection', count: 2, color: '#9333EA' },
+  { category: 'Input & Schema Validation', count: 3, color: '#D97706' },
+  { category: 'Information Disclosure', count: 1, color: '#0D9488' },
+];
+
+const defaultSeverities = { critical: 1, high: 3, medium: 4, low: 3, informative: 2 };
+
 /** Editor for the 2 Case Study graphs: Issues by Category & Severity Distribution. */
 export default function CaseStudyGraphsEditor({ value, set, errors }: PartProps) {
   const categories = value.category_metrics ?? [];
   const severities = value.severity_distribution ?? { critical: 0, high: 0, medium: 0, low: 0, informative: 0 };
+
+  const loadDefaults = () => {
+    set({
+      category_metrics: defaultCategories.map((c) => ({ ...c })),
+      severity_distribution: { ...defaultSeverities },
+    });
+  };
 
   const addCategory = () => {
     const nextColor = presetColors[categories.length % presetColors.length];
@@ -90,13 +107,18 @@ export default function CaseStudyGraphsEditor({ value, set, errors }: PartProps)
 
   return (
     <div className="space-y-8 rounded border border-line bg-surface p-5">
-      <div>
-        <h3 className="font-mono text-sm font-semibold uppercase tracking-wider text-accent-strong">
-          Case Study Vulnerability Metrics & Graphs
-        </h3>
-        <p className="mt-1 text-xs text-muted">
-          Define issue categories and the 5-tier severity distribution to render executive donut graphs in the published dossier.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="font-mono text-sm font-semibold uppercase tracking-wider text-accent-strong">
+            Case Study Vulnerability Metrics & Graphs
+          </h3>
+          <p className="mt-1 text-xs text-muted">
+            Define issue categories and the 5-tier severity distribution to render executive donut graphs in the published dossier.
+          </p>
+        </div>
+        <Button type="button" size="sm" variant="secondary" onClick={loadDefaults}>
+          Load Default Metrics
+        </Button>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
