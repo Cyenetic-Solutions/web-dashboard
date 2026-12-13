@@ -22,8 +22,39 @@ function isSessionExpiredError(error: unknown): boolean {
   return false;
 }
 
+function describeErrorReason(error: unknown): { reason: string; detail?: string } {
+  if (error instanceof ApiError) {
+    const statusReasons: Record<number, string> = {
+      0: 'The API could not be reached. Check the connection and try again.',
+      403: 'You do not have permission to access this resource.',
+      429: 'Too many requests were sent. Wait a moment and reload the page.',
+      500: 'An internal server error occurred while processing the request.',
+      502: 'The backend gateway returned an invalid response.',
+      503: 'The backend service is temporarily unavailable.',
+      504: 'The backend service timed out before responding.',
+    };
+    const hasSpecificMessage = Boolean(error.message && error.message !== 'Request failed');
+    const reason = hasSpecificMessage
+      ? error.message === 'Service unavailable'
+        ? statusReasons[503]
+        : error.message
+      : (statusReasons[error.status] ?? 'The server rejected the request.');
+    const detail = [
+      error.status ? `HTTP ${error.status}` : null,
+      error.code && error.code !== 'ERROR' ? error.code : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return { reason, detail: detail || undefined };
+  }
+  if (error instanceof Error && error.message) {
+    return { reason: error.message };
+  }
+  return { reason: 'An unexpected error occurred.' };
+}
+
 /** Error panel; distinguishes a backend module that is not available or an expired JWT session from a failed request. */
-export function ErrorState({ error, onRetry, module }: { error: unknown; onRetry?: () => void; module?: string }) {
+export function ErrorState({ error, onRetry: _onRetry, module }: { error: unknown; onRetry?: () => void; module?: string }) {
   if (error instanceof ApiError && error.unavailable && module) return <div className="border border-line bg-surface p-6">
     <p className="cye-label text-warning">API module not connected</p>
     <h2 className="mt-2 font-semibold">{module} is not served by the connected backend yet</h2>
@@ -40,10 +71,14 @@ export function ErrorState({ error, onRetry, module }: { error: unknown; onRetry
       <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-11 border border-line-strong px-4 font-mono text-xs uppercase hover:border-accent">Reload page</button>
     </div>;
   }
-  const message = error instanceof Error ? error.message : 'Something went wrong.';
-  return <div role="alert" className="border border-danger p-6"><p className="cye-label text-danger">Request failed</p><p className="mt-2 text-sm">{message}</p>
-    {requestId && <p className="mt-1 font-mono text-xs text-muted">Request {requestId}</p>}
-    {onRetry && <button onClick={onRetry} className="mt-4 min-h-11 border border-line-strong px-4 font-mono text-xs uppercase hover:border-accent">Retry</button>}</div>;
+  const { reason, detail } = describeErrorReason(error);
+  const meta = [detail, requestId ? `Request ${requestId}` : null].filter(Boolean).join(' · ');
+  return <div role="alert" className="border border-danger p-6">
+    <p className="cye-label text-danger">Request failed</p>
+    <p className="mt-2 text-sm">{reason}</p>
+    {meta && <p className="mt-1 font-mono text-xs text-muted">{meta}</p>}
+    <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-11 border border-line-strong px-4 font-mono text-xs uppercase hover:border-accent">Reload page</button>
+  </div>;
 }
 /** Renders loading, error or content for an async resource. */
 export function Async<T>({ state, module, children, rows }: { state: { data: T | undefined; error: unknown; loading: boolean; reload: () => void }; module?: string; rows?: number; children: (data: T) => ReactNode }) {

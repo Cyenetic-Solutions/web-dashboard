@@ -19,11 +19,13 @@ describe('ErrorState', () => {
     expect(screen.queryByText('Request failed')).not.toBeInTheDocument();
   });
 
-  it('keeps Request failed and Retry for non-auth errors', () => {
+  it('shows detailed reason and Reload page button instead of Retry for non-auth errors', () => {
     const onRetry = vi.fn();
     render(<ErrorState error={new ApiError(503, 'Service unavailable')} onRetry={onRetry} />);
     expect(screen.getByText('Request failed')).toBeInTheDocument();
-    expect(screen.getByText('Service unavailable')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(screen.getByText('The backend service is temporarily unavailable.')).toBeInTheDocument();
+    expect(screen.getByText('HTTP 503')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload page' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
   });
 });
