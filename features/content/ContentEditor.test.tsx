@@ -69,3 +69,46 @@ it('formats blog text from the toolbar and previews it safely', () => {
   fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
   expect(screen.getByRole('heading', { level: 2, name: 'Findings' })).toBeInTheDocument();
 });
+
+it('switches testimonial tag checklist in one box between service tags and industry tags and saves both', async () => {
+  const save = vi.fn().mockImplementation(async (input) => ({ ...input, version: 1, updatedAt: new Date().toISOString() }));
+  render(
+    <ContentEditor
+      initial={newDocument('testimonials')}
+      canPublish
+      onSave={save}
+      subServiceOptions={[
+        { value: 'AWS Pentesting', label: 'AWS Pentesting' },
+        { value: 'REST API Pentesting', label: 'REST API Pentesting' },
+      ]}
+      sectorOptions={['FinTech & BFSI', 'HealthTech']}
+    />,
+  );
+
+  expect(screen.getAllByRole('list')).toHaveLength(1);
+  expect(screen.getByLabelText('AWS Pentesting')).toBeInTheDocument();
+  expect(screen.queryByLabelText('FinTech & BFSI')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText('AWS Pentesting'));
+  fireEvent.click(screen.getByRole('tab', { name: 'Industry tags' }));
+
+  expect(screen.getAllByRole('list')).toHaveLength(1);
+  expect(screen.getByLabelText('FinTech & BFSI')).toBeInTheDocument();
+  expect(screen.queryByLabelText('AWS Pentesting')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText('FinTech & BFSI'));
+  fireEvent.click(screen.getByRole('tab', { name: 'Service tags (1)' }));
+  expect(screen.getByLabelText('AWS Pentesting')).toBeChecked();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save record' }));
+  await waitFor(() =>
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          services: ['AWS Pentesting'],
+          industries: ['FinTech & BFSI'],
+        }),
+      }),
+    ),
+  );
+});

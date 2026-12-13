@@ -8,62 +8,7 @@ import { ApiError } from '@/services/http';
 import { caseStudySectors, contentInput, editorStatuses, statusSchema, type ContentInput } from '@/services/content.schema';
 import type { ContentRecord } from '@/services/api';
 import KindForm from './KindForm';
-
-function SubServiceChecklist({
-  label: title,
-  hint,
-  options,
-  selectedValues,
-  error,
-  onChange,
-}: {
-  label: string;
-  hint: string;
-  options: readonly { value: string; label: string }[];
-  selectedValues: readonly string[];
-  error?: string;
-  onChange: (next: string[]) => void;
-}) {
-  const merged = [
-    ...options,
-    ...selectedValues
-      .filter((s) => !options.some((opt) => opt.value === s))
-      .map((s) => ({ value: s, label: s })),
-  ];
-  return (
-    <div>
-      <span className="cye-label block text-muted">{title}</span>
-      <p className="mt-1 text-[11px] text-subtle">{hint}</p>
-      <ul className="mt-2 max-h-52 space-y-1 overflow-y-auto border border-line bg-paper p-2.5">
-        {merged.map((opt) => {
-          const checked = selectedValues.includes(opt.value);
-          return (
-            <li key={opt.value}>
-              <label className="flex cursor-pointer items-center gap-2.5 px-1.5 py-1 text-xs text-ink hover:bg-surface">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => {
-                    const next = checked
-                      ? selectedValues.filter((s) => s !== opt.value)
-                      : [...selectedValues, opt.value];
-                    onChange(next);
-                  }}
-                  className="h-3.5 w-3.5 accent-[var(--accent)]"
-                />
-                <span>{opt.label}</span>
-              </label>
-            </li>
-          );
-        })}
-        {merged.length === 0 && (
-          <li className="px-1.5 py-1 text-xs text-subtle">No sub-services published yet.</li>
-        )}
-      </ul>
-      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
-    </div>
-  );
-}
+import { SubServiceChecklist, TestimonialTagBox } from './TagChecklist';
 
 /** Two-column CMS editor: product form left, publication settings right; validates before saving and keeps the optimistic version. */
 export default function ContentEditor({ initial, canPublish, onSave, onClose, updatedAt, sectorOptions, subServiceOptions }: {
@@ -186,24 +131,15 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
           />
         )}
         {input.kind === 'testimonials' && (
-          <>
-            <SubServiceChecklist
-              label="Service tags"
-              hint="Filterable on the public Testimonials page."
-              options={subServiceOptions ?? []}
-              selectedValues={input.data.services}
-              error={errors.services}
-              onChange={(services) => change({ ...input, data: { ...input.data, services } })}
-            />
-            <SubServiceChecklist
-              label="Industry tags"
-              hint="Filterable on the public Testimonials page."
-              options={(sectorOptions ?? []).map((s) => ({ value: s, label: s }))}
-              selectedValues={input.data.industries}
-              error={errors.industries}
-              onChange={(industries) => change({ ...input, data: { ...input.data, industries } })}
-            />
-          </>
+          <TestimonialTagBox
+            serviceOptions={subServiceOptions ?? []}
+            industryOptions={(sectorOptions ?? []).map((s) => ({ value: s, label: s }))}
+            services={input.data.services}
+            industries={input.data.industries}
+            errors={{ services: errors.services, industries: errors.industries }}
+            onServicesChange={(services) => change({ ...input, data: { ...input.data, services } })}
+            onIndustriesChange={(industries) => change({ ...input, data: { ...input.data, industries } })}
+          />
         )}
         <Select label="Publication status" value={input.status} onChange={(e) => change({ ...input, status: statusSchema.parse(e.target.value) })}
           options={statuses.map((s) => ({ value: s, label: label(s) }))} hint={canPublish ? 'Only Published is public. On hold, Approved and Scheduled stay hidden; no scheduler runs yet.' : 'Content Editors save drafts, put them on hold or send them for review.'} />
