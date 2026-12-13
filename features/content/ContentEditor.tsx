@@ -186,14 +186,24 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
           />
         )}
         {input.kind === 'testimonials' && (
-          <SubServiceChecklist
-            label="Service tags"
-            hint="Filterable on the public Testimonials page."
-            options={subServiceOptions ?? []}
-            selectedValues={input.data.services}
-            error={errors.services}
-            onChange={(services) => change({ ...input, data: { ...input.data, services } })}
-          />
+          <>
+            <SubServiceChecklist
+              label="Service tags"
+              hint="Filterable on the public Testimonials page."
+              options={subServiceOptions ?? []}
+              selectedValues={input.data.services}
+              error={errors.services}
+              onChange={(services) => change({ ...input, data: { ...input.data, services } })}
+            />
+            <SubServiceChecklist
+              label="Industry tags"
+              hint="Filterable on the public Testimonials page."
+              options={(sectorOptions ?? []).map((s) => ({ value: s, label: s }))}
+              selectedValues={input.data.industries}
+              error={errors.industries}
+              onChange={(industries) => change({ ...input, data: { ...input.data, industries } })}
+            />
+          </>
         )}
         <Select label="Publication status" value={input.status} onChange={(e) => change({ ...input, status: statusSchema.parse(e.target.value) })}
           options={statuses.map((s) => ({ value: s, label: label(s) }))} hint={canPublish ? 'Only Published is public. On hold, Approved and Scheduled stay hidden; no scheduler runs yet.' : 'Content Editors save drafts, put them on hold or send them for review.'} />

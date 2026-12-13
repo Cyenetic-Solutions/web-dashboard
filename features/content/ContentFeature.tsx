@@ -43,11 +43,11 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
     `services-for-${kind}`,
   );
   const industriesState = useResource(
-    (token, signal) => (kind === 'case-studies' ? listContent('industries', token, signal) : Promise.resolve([])),
+    (token, signal) => (kind === 'case-studies' || kind === 'testimonials' ? listContent('industries', token, signal) : Promise.resolve([])),
     `industries-for-${kind}`,
   );
   const sectorOptions = useMemo(() => {
-    if (kind !== 'case-studies') return undefined;
+    if (kind !== 'case-studies' && kind !== 'testimonials') return undefined;
     const dbIndustries = (industriesState.data ?? [])
       .filter((r): r is Extract<ContentRecord, { kind: 'industries' }> => r.kind === 'industries' && r.status !== 'archived')
       .sort((a, b) => a.data.sort_order - b.data.sort_order || a.data.title.localeCompare(b.data.title))
