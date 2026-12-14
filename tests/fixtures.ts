@@ -81,6 +81,7 @@ export const fixtures: Record<string, unknown> = {
   '/api/v1/admin/report-leads': list([{ id: 'l1', fullName: 'Ava Chen', email: 'ava@northwind.example', companyName: 'Northwind', emailDomain: 'northwind.example', isCorporate: true, reportTitle: 'API Security Checklist', downloadedAt: day(2) }]),
   '/api/v1/admin/report-leads/domains': { data: [{ domain: 'northwind.example', leads: 1, lastDownload: day(2), reports: ['API Security Checklist'] }] },
   '/api/v1/admin/newsletter': list([{ id: 's1', email: 'reader@contoso.example', fullName: null, status: 'CONFIRMED', source: 'footer', tags: ['research'], subscribedAt: day(20), confirmedAt: day(20) }]),
+  '/api/v1/admin/newsletter/settings': { data: { publishNotifyKinds: ['posts', 'cyber-news'] } },
   '/api/v1/admin/users': list([{ id: 'staff-1', email: 'analyst@cyenetic.com', fullName: 'Rafi Analyst', role: 'Super Admin', status: 'ACTIVE', lastLoginAt: day(0), createdAt: day(90) }]),
   '/api/v1/admin/audit-logs': list([{ id: 'log1', actorEmail: 'analyst@cyenetic.com', action: 'LOGIN_SUCCESS', resourceType: 'USER', resourceId: 'staff-1', summary: 'Signed in with email code', ipAddress: '203.0.113.7', createdAt: day(0) }]),
   '/api/v1/admin/account/sessions': { data: [{ id: 'ses1', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/130', ipAddress: '203.0.113.7', lastUsedAt: day(0), createdAt: day(0), current: true }] },

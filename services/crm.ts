@@ -38,6 +38,10 @@ export async function loadBoard(token: string, signal: AbortSignal) {
 export async function moveInquiry(id: string, status: InquiryStatus, position: number, token: string, lostReason?: string) {
   return dataOf(inquirySchema).parse(await request(`${base}/${id}/move`, { token, method: 'POST', body: { status: status.toLowerCase(), position, lostReason } })).data;
 }
+/** Deletes an inquiry and its notes permanently. */
+export async function deleteInquiry(id: string, token: string) {
+  return request(`${base}/${id}`, { token, method: 'DELETE' });
+}
 /** Manual inquiry entry (source MANUAL). */
 export async function createInquiry(input: { fullName: string; workEmail: string; company?: string; scopeDetails?: string }, token: string) {
   return dataOf(inquirySchema).parse(await request(base, { token, method: 'POST', body: input })).data;
@@ -114,4 +118,13 @@ export async function setSubscriberStatus(id: string, status: Subscriber['status
 }
 export async function deleteSubscriber(id: string, token: string) {
   await request(`/api/v1/admin/newsletter/${id}`, { token, method: 'DELETE' });
+}
+export const newsletterNotifyKinds = ['case-studies', 'posts', 'webinars', 'cyber-news'] as const;
+export type NewsletterNotifyKind = (typeof newsletterNotifyKinds)[number];
+const notifySettingsSchema = z.object({ publishNotifyKinds: z.array(z.enum(newsletterNotifyKinds)) });
+export async function getNewsletterSettings(token: string, signal: AbortSignal): Promise<NewsletterNotifyKind[]> {
+  return parseDataOrBare(notifySettingsSchema, await request('/api/v1/admin/newsletter/settings', { token, signal })).publishNotifyKinds;
+}
+export async function saveNewsletterSettings(publishNotifyKinds: NewsletterNotifyKind[], token: string): Promise<NewsletterNotifyKind[]> {
+  return parseDataOrBare(notifySettingsSchema, await request('/api/v1/admin/newsletter/settings', { token, method: 'PUT', body: { publishNotifyKinds } })).publishNotifyKinds;
 }

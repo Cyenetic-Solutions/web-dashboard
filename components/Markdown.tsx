@@ -30,7 +30,7 @@ function inline(source: string, key: string): ReactNode[] {
 
 const figure = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/;
 const headings = ['h1', 'h2', 'h3', 'h4'] as const;
-const headingClass = ['font-display text-3xl uppercase', 'font-display text-2xl uppercase', 'text-xl font-semibold', 'text-lg font-semibold'];
+const headingClass = ['font-sans text-2xl font-bold tracking-tight', 'font-sans text-xl font-semibold tracking-tight', 'text-lg font-semibold', 'text-base font-semibold'];
 
 /** Splits Markdown into block elements: headings, lists, quotes, code fences, dividers, figures and paragraphs. */
 function blocks(source: string): ReactNode[] {

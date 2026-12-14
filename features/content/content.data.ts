@@ -50,7 +50,7 @@ export function newDocument(kind: ContentKind): ContentInput {
 
 /** Display copy for each CMS collection. */
 export const contentMeta: Record<ContentKind, { title: string; singular: string; description: string }> = {
-  posts: { title: 'Blog', singular: 'post', description: 'Articles, writeups and advisories. At most two published posts can be featured.' },
+  posts: { title: 'Blogs', singular: 'post', description: 'Articles, writeups and advisories. At most two published posts can be featured.' },
   'case-studies': { title: 'Case studies', singular: 'case study', description: 'Client stories: company profile, requirements, engagement, person quotes and review links.' },
   reports: { title: 'Sample Reports', singular: 'sample report', description: 'Deliverable samples, pentest reports and anonymized client packages.' },
   team: { title: 'Team', singular: 'team member', description: 'Profiles shown on the public site, in the order listed here.' },

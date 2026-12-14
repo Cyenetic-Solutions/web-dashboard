@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addSubscriber, deleteSubscriber, listSubscribers, setSubscriberStatus } from './crm';
+import { addSubscriber, deleteSubscriber, getNewsletterSettings, listSubscribers, saveNewsletterSettings, setSubscriberStatus } from './crm';
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -64,5 +64,18 @@ describe('newsletter CRM service', () => {
     await deleteSubscriber('sub-1', 'tok');
     expect(String(deleteFetch.mock.calls[0]?.[0])).toContain('/api/v1/admin/newsletter/sub-1');
     expect((deleteFetch.mock.calls[0]?.[1] as RequestInit).method).toBe('DELETE');
+  });
+
+  it('loads and saves newsletter publish notification settings', async () => {
+    const getFetch = stubFetch(200, { data: { publishNotifyKinds: ['posts', 'cyber-news'] } });
+    expect(await getNewsletterSettings('tok', new AbortController().signal)).toEqual(['posts', 'cyber-news']);
+    expect(String(getFetch.mock.calls[0]?.[0])).toContain('/api/v1/admin/newsletter/settings');
+
+    const putFetch = stubFetch(200, { data: { publishNotifyKinds: ['case-studies', 'webinars'] } });
+    expect(await saveNewsletterSettings(['case-studies', 'webinars'], 'tok')).toEqual(['case-studies', 'webinars']);
+    expect((putFetch.mock.calls[0]?.[1] as RequestInit).method).toBe('PUT');
+    expect(JSON.parse(String((putFetch.mock.calls[0]?.[1] as RequestInit).body))).toEqual({
+      publishNotifyKinds: ['case-studies', 'webinars'],
+    });
   });
 });

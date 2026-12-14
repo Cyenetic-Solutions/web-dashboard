@@ -46,12 +46,21 @@ export async function signIn(page: Page) {
   await page.getByLabel('Digit 1').fill('1');
   await page.keyboard.type('23456');
 }
-/** Opens a workspace from the sidebar, using the navigation drawer on small screens. */
+/** Opens a workspace from the sidebar, expanding collapsible groups and using the navigation drawer on small screens. */
 export async function navigate(page: Page, name: string) {
   const mobile = (page.viewportSize()?.width ?? 1280) < 1024;
   const drawer = page.getByRole('dialog', { name: 'Navigation' });
   if (mobile) { await page.getByRole('button', { name: 'Open navigation' }).click(); await expect(drawer).toBeVisible(); }
-  const link = (mobile ? drawer : page).getByRole('navigation', { name: 'Workspaces' }).getByRole('link', { name, exact: true });
+  const nav = (mobile ? drawer : page).getByRole('navigation', { name: 'Workspaces' });
+  const link = nav.getByRole('link', { name, exact: true });
+  if ((await link.count()) === 0) {
+    const collapsed = nav.locator('button[aria-expanded="false"]');
+    const total = await collapsed.count();
+    for (let i = 0; i < total; i++) {
+      await collapsed.first().click();
+      if ((await link.count()) > 0) break;
+    }
+  }
   if (mobile) { await link.focus(); await page.keyboard.press('Enter'); } else await link.click();
   if (mobile) await expect(drawer).toBeHidden();
 }

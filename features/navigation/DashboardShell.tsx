@@ -24,7 +24,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   return <>{skip}
     <div className="relative lg:grid lg:h-dvh lg:grid-cols-[256px_minmax(0,1fr)] lg:overflow-hidden">
       <aside className="relative hidden border-r border-line bg-surface lg:block lg:h-full lg:overflow-y-auto">
-        <Link href="/" className="flex h-14 items-center border-b border-line px-6 font-display text-xl tracking-wider">CYENETIC <span className="ml-2 text-accent">/ADMIN</span></Link>
+        <Link href="/" className="flex h-14 items-center border-b border-line px-6 font-sans text-base font-bold tracking-wider">CYENETIC <span className="ml-2 text-accent">/ADMIN</span></Link>
         <Sidebar />
       </aside>
       <div className="relative min-w-0 lg:h-full lg:overflow-y-auto">

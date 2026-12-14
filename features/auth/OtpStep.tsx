@@ -43,7 +43,7 @@ export default function OtpStep({ challenge, email, onVerified, onRestart }: { c
   function change(value: string) { setCode(value); if (value.length === 6 && !pending) void submit(undefined, value); }
 
   return <form onSubmit={submit} className="space-y-6">
-    <div><p className="cye-label text-accent-strong">Step 2 of 2 · Email verification</p><h1 className="mt-2 font-display text-4xl uppercase">Check your inbox</h1>
+    <div><p className="cye-label text-accent-strong">Step 2 of 2 · Email verification</p><h1 className="mt-2 font-sans text-3xl font-bold tracking-tight">Check your inbox</h1>
       <p className="mt-2 text-sm text-muted">We sent a 6-digit code to <span className="font-mono text-ink">{current.deliveredTo}</span>. It expires in <span className="font-mono text-ink" aria-live="off">{clock(expiresIn)}</span>.</p></div>
     <OtpInput value={code} onChange={change} disabled={pending || expiresIn === 0} invalid={message?.tone === 'error'} />
     <p role={message?.tone === 'error' ? 'alert' : 'status'} className={`min-h-5 text-sm ${message?.tone === 'error' ? 'text-danger' : 'text-success'}`}>{expiresIn === 0 && !message ? 'This code has expired. Request a new one.' : message?.text}</p>

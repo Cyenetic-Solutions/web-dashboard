@@ -22,10 +22,10 @@ export default function SetPassword({ token, mode }: { token: string; mode: 'inv
     catch (err) { setState('idle'); setError(err instanceof ApiError && (err.status === 404 || err.status === 410) ? 'This link is invalid or has expired. Request a new one.' : err instanceof Error ? err.message : 'Request failed'); }
   }
   if (state === 'done') return <div className="space-y-4"><p className="cye-label text-success">{mode === 'invite' ? 'Account activated' : 'Password updated'}</p>
-    <h1 className="font-display text-4xl uppercase">You&apos;re set</h1><p className="text-sm text-muted">Sign in with your email and new password. We&apos;ll email you a one-time code to finish.</p>
+    <h1 className="font-sans text-3xl font-bold tracking-tight">You&apos;re set</h1><p className="text-sm text-muted">Sign in with your email and new password. We&apos;ll email you a one-time code to finish.</p>
     <Link href="/login" className="inline-block min-h-11 py-3 text-sm text-accent-strong">Go to sign in →</Link></div>;
   return <form onSubmit={submit} className="space-y-5"><p className="cye-label text-accent-strong">{mode === 'invite' ? 'Staff invitation' : 'Account recovery'}</p>
-    <h1 className="font-display text-4xl uppercase">{mode === 'invite' ? 'Set your password' : 'Choose a new password'}</h1>
+    <h1 className="font-sans text-3xl font-bold tracking-tight">{mode === 'invite' ? 'Set your password' : 'Choose a new password'}</h1>
     <div><Input label="New password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} /><PasswordRules password={password} /></div>
     <Input label="Confirm password" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
     <p role="alert" className="min-h-5 text-sm text-danger">{error}</p>

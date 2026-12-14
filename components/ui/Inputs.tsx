@@ -24,7 +24,7 @@ export function NumberStepper({ label, value, onChange, min = 0, max = 999, acce
     <p className="flex items-center gap-2 text-xs font-medium">{accent && <span aria-hidden="true" className={`size-2 ${accent}`} />}{label}</p>
     <div className="mt-2 flex items-center">
       <button type="button" onClick={() => onChange(clamp(value - 1))} aria-label={`Decrease ${label}`} className="grid size-11 place-items-center border border-line-strong hover:border-accent">−</button>
-      <input type="number" inputMode="numeric" aria-label={label} value={value} min={min} max={max} onChange={(e) => onChange(clamp(Number(e.target.value)))} className="h-11 w-full min-w-0 border-y border-line-strong bg-transparent text-center font-display text-xl" />
+      <input type="number" inputMode="numeric" aria-label={label} value={value} min={min} max={max} onChange={(e) => onChange(clamp(Number(e.target.value)))} className="h-11 w-full min-w-0 border-y border-line-strong bg-transparent text-center font-mono text-lg font-semibold" />
       <button type="button" onClick={() => onChange(clamp(value + 1))} aria-label={`Increase ${label}`} className="grid size-11 place-items-center border border-line-strong hover:border-accent">+</button>
     </div>
   </div>;

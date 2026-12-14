@@ -30,7 +30,7 @@ const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.
 
 test('blog posts are written with a cover, tags and Markdown, found by search and deleted after confirmation', async ({ page }, testInfo) => {
   const puts = await cms(page);
-  await navigate(page, 'Blog');
+  await navigate(page, 'Blogs');
   await page.getByRole('button', { name: 'New post' }).click();
   await page.getByLabel('Slug').fill('oauth-pitfalls');
   await page.getByLabel('Title', { exact: true }).fill('OAuth pitfalls in fintech APIs');
@@ -52,11 +52,11 @@ test('blog posts are written with a cover, tags and Markdown, found by search an
   await page.screenshot({ path: testInfo.outputPath('blog-editor.png'), fullPage: true });
 
   await page.getByRole('button', { name: 'Back to list' }).click();
-  await page.getByLabel('Search Blog').fill('oauth');
+  await page.getByLabel('Search Blogs').fill('oauth');
   await expect(page.getByText('OAuth pitfalls in fintech APIs').filter({ visible: true })).toBeVisible();
-  await page.getByLabel('Search Blog').fill('kubernetes');
+  await page.getByLabel('Search Blogs').fill('kubernetes');
   await expect(page.getByRole('heading', { name: 'No records match' })).toBeVisible();
-  await page.getByLabel('Search Blog').fill('');
+  await page.getByLabel('Search Blogs').fill('');
   await page.getByRole('button', { name: 'Delete OAuth pitfalls in fintech APIs' }).filter({ visible: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete this post?' });
   await expect(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled();

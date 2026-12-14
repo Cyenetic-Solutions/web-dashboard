@@ -15,7 +15,7 @@ export default function StaffGate({ children, permission }: { children: ReactNod
     );
   }
   if (status !== 'authenticated') return <section className="mx-auto mt-[12vh] max-w-lg border border-line bg-surface p-8">
-    <p className="cye-label text-accent-strong">Restricted</p><h1 className="mt-2 font-display text-3xl uppercase">Staff session required</h1>
+    <p className="cye-label text-accent-strong">Restricted</p><h1 className="mt-2 font-sans text-2xl font-semibold tracking-tight">Staff session required</h1>
     <p className="mt-3 text-sm text-muted">Sign in with your staff email, password and the one-time code we email you.</p>
     <LinkButton href="/login" className="mt-6">Sign in →</LinkButton></section>;
   if (permission && !can(permission)) return <section className="border border-line bg-surface p-8"><p className="cye-label text-danger">403 · Forbidden</p>

@@ -9,6 +9,7 @@ const toCsv = (rows, columns) => [columns.join(','), ...rows.map((row) => column
 // Same values as services/crm.ts (that module imports the browser transport, so it cannot load in Node).
 const inquiryStatuses = ['NEW', 'SCOPING_CALL', 'RFP_REVIEW', 'PROPOSAL_SENT', 'RETAINER_WON', 'LOST'];
 const subscriberStatuses = ['PENDING', 'CONFIRMED', 'UNSUBSCRIBED', 'BOUNCED'];
+const newsletterNotifyKinds = ['case-studies', 'posts', 'webinars', 'cyber-news'];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const noteView = (note) => { const copy = { ...note }; delete copy.inquiryId; return copy; };
@@ -56,6 +57,14 @@ export function crmRoutes(router, { store }) {
     Object.assign(inquiry, { status, kanbanPosition: position, lostReason: status === 'LOST' ? String(lostReason).trim() : null });
     audit(ctx, actor, 'INQUIRY_MOVED', inquiry, `${from} → ${status}`);
     return { data: inquiry };
+  });
+  router.delete(`${base}/:id`, async (ctx) => {
+    const actor = ctx.actor(); requirePermission(actor, 'crm:write');
+    const inquiry = find(ctx.params.id);
+    store.data.inquiries = store.data.inquiries.filter((i) => i.id !== inquiry.id);
+    store.data.notes = store.data.notes.filter((n) => n.inquiryId !== inquiry.id);
+    audit(ctx, actor, 'INQUIRY_DELETED', inquiry, `Deleted inquiry from ${inquiry.workEmail}`);
+    return { data: { id: inquiry.id, deleted: true } };
   });
   router.get(`${base}/:id/notes`, async (ctx) => {
     requirePermission(ctx.actor(), 'crm:read'); find(ctx.params.id);
@@ -139,5 +148,19 @@ export function crmRoutes(router, { store }) {
     const actor = ctx.actor(); requirePermission(actor, 'crm:export');
     appendAudit(store, { actorEmail: actor.user.email, action: 'SUBSCRIBERS_EXPORTED', resourceType: 'SUBSCRIBER', summary: 'Exported newsletter subscribers', ipAddress: clientIp(ctx.req) });
     return ctx.csv(toCsv(subscribersFor(ctx.url).map((s) => ({ ...s, tags: s.tags.join(' ') })), ['email', 'fullName', 'status', 'source', 'tags', 'subscribedAt', 'confirmedAt']));
+  });
+  router.get('/api/v1/admin/newsletter/settings', async (ctx) => {
+    requirePermission(ctx.actor(), 'crm:read');
+    return { data: { publishNotifyKinds: store.data.newsletterSettings?.publishNotifyKinds ?? [] } };
+  });
+  router.put('/api/v1/admin/newsletter/settings', async (ctx) => {
+    const actor = ctx.actor(); requirePermission(actor, 'crm:write');
+    const body = await ctx.json();
+    const raw = Array.isArray(body?.publishNotifyKinds) ? body.publishNotifyKinds : [];
+    const publishNotifyKinds = [...new Set(raw.filter((k) => newsletterNotifyKinds.includes(k)))];
+    store.data.newsletterSettings = { publishNotifyKinds };
+    store.save();
+    appendAudit(store, { actorEmail: actor.user.email, actorName: actor.user.fullName, action: 'NEWSLETTER_SETTINGS_UPDATED', resourceType: 'NEWSLETTER', summary: `Notify on publish: ${publishNotifyKinds.join(', ') || 'none'}`, ipAddress: clientIp(ctx.req) });
+    return { data: { publishNotifyKinds } };
   });
 }

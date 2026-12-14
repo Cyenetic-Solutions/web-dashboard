@@ -15,7 +15,7 @@ export default function Topbar({ onMenu, onPalette }: { onMenu: () => void; onPa
   const name = session?.name ?? session?.email ?? session?.sub ?? '';
   return <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur sm:px-6">
     <button type="button" onClick={onMenu} aria-label="Open navigation" className="grid size-11 place-items-center border border-line lg:hidden"><span aria-hidden="true" className="font-mono">≡</span></button>
-    <Link href="/" className="font-display text-xl tracking-wider lg:hidden">CYENETIC</Link>
+    <Link href="/" className="font-sans text-base font-bold tracking-wider lg:hidden">CYENETIC</Link>
     <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 truncate font-mono text-xs text-muted lg:block">
       {crumb ? <><span>{crumb.group}</span><span className="px-2 text-subtle">/</span><span className="text-ink">{crumb.title}</span></> : path === '/account' ? <span className="text-ink">Account</span> : null}
     </nav>

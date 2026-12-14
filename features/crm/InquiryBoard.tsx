@@ -11,7 +11,7 @@ import InquiryCard from './InquiryCard';
 
 type Board = Record<InquiryStatus, Inquiry[]>;
 /** Six-column pipeline: drag between columns on desktop, column tabs and "Move to" on mobile. Moves are optimistic with rollback. */
-export default function InquiryBoard({ board, canMove, onOpen, persist }: { board: Board; canMove: boolean; onOpen: (item: Inquiry) => void;
+export default function InquiryBoard({ board, canMove, onOpen, onDelete, persist }: { board: Board; canMove: boolean; onOpen: (item: Inquiry) => void; onDelete?: (item: Inquiry) => void;
   persist: (item: Inquiry, status: InquiryStatus, position: number, lostReason?: string) => Promise<void> }) {
   const [column, setColumn] = useState<InquiryStatus>('NEW');
   const [dragging, setDragging] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export default function InquiryBoard({ board, canMove, onOpen, persist }: { boar
           <header className="flex items-center justify-between border-b border-line px-3 py-2.5"><h2 className="cye-label">{stageMeta[status].label} <span className="text-subtle">{items.length}</span></h2>
             <span className="font-mono text-[11px] text-muted">{money(total)}</span></header>
           <ol className="min-h-24 space-y-2 p-2">{items.map((item, index) => <li key={item.id} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.stopPropagation(); drop(status, index); }}>
-            <InquiryCard item={item} canMove={canMove} onOpen={() => onOpen(item)} onMove={(s) => void move(item, s)} onDragStart={() => setDragging(item.id)} /></li>)}
+            <InquiryCard item={item} canMove={canMove} onOpen={() => onOpen(item)} onMove={(s) => void move(item, s)} onDelete={onDelete ? () => onDelete(item) : undefined} onDragStart={() => setDragging(item.id)} /></li>)}
             {!items.length && <li className="border border-dashed border-line p-4 text-center text-xs text-subtle">Drop cards here</li>}</ol>
         </section>;
       })}

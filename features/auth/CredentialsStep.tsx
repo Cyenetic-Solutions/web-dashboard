@@ -25,7 +25,7 @@ export default function CredentialsStep({ onChallenge }: { onChallenge: (challen
     } finally { setPending(false); }
   }
   return <form onSubmit={submit} noValidate className="space-y-5">
-    <div><p className="cye-label text-accent-strong">Step 1 of 2 · Credentials</p><h1 className="mt-2 font-display text-4xl uppercase">Staff sign in</h1>
+    <div><p className="cye-label text-accent-strong">Step 1 of 2 · Credentials</p><h1 className="mt-2 font-sans text-3xl font-bold tracking-tight">Staff sign in</h1>
       <p className="mt-2 text-sm text-muted">After your password is checked we email a 6-digit code to your work address. No authenticator app is needed.</p></div>
     <Input label="Work email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
     <Input label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />

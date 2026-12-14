@@ -16,11 +16,12 @@ import { useAuth } from '@/providers/AuthProvider';
 import { useResource } from '@/providers/useResource';
 import { addSubscriber, deleteSubscriber, listSubscribers, setSubscriberStatus, subscriberStatuses, type Subscriber } from '@/services/crm';
 import { requestBlob } from '@/services/http';
+import NewsletterSettingsCard from './NewsletterSettingsCard';
 
 const tones: Record<Subscriber['status'], Tone> = { PENDING: 'warning', CONFIRMED: 'success', UNSUBSCRIBED: 'subtle', BOUNCED: 'danger' };
 type Filter = '' | Subscriber['status'];
 
-/** Subscriber management only; campaign sending is not part of this build. */
+/** Subscriber management and publish notification preferences. */
 export default function NewsletterFeature() {
   const { call, can } = useAuth();
   const [status, setStatus] = useState<Filter>('');
@@ -68,9 +69,10 @@ export default function NewsletterFeature() {
   }
 
   return <>
-    <PageHeader eyebrow="Growth & CRM" title="Newsletter" description="Double opt-in subscribers. Sending campaigns needs the mail worker and is not available yet."
+    <PageHeader eyebrow="Growth & CRM" title="Newsletter" description="Double opt-in subscribers and automatic email notifications when selected content types are published."
       actions={<>{can('crm:export') && <Button variant="secondary" onClick={async () => saveBlob(await call((t) => requestBlob('/api/v1/admin/newsletter/export.csv', t)), 'subscribers.csv')}>Export CSV</Button>}
         {can('crm:write') && <Button onClick={() => setAdding(true)}>Add subscriber</Button>}</>} />
+    <NewsletterSettingsCard onSaved={(msg) => setToast(msg)} />
     <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end"><div className="min-w-0 flex-1"><Tabs label="Status" value={status} onChange={setStatus}
       tabs={[{ value: '', label: 'All' }, ...subscriberStatuses.map((s) => ({ value: s, label: label(s) }))]} /></div>
       <input type="search" aria-label="Search subscribers" placeholder="Search email or name" value={q} onChange={(e) => setQ(e.target.value)} className={`${controlClass} md:w-64`} /></div>
