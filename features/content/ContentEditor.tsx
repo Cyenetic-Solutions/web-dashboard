@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Button from '@/components/ui/Button';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import PageHeader from '@/components/ui/PageHeader';
 import { Input, Select } from '@/components/ui/Field';
 import { formatDate, label } from '@/components/format';
 import { ApiError } from '@/services/http';
@@ -11,8 +12,8 @@ import KindForm from './KindForm';
 import { SubServiceChecklist, TestimonialTagBox } from './TagChecklist';
 
 /** Two-column CMS editor: product form left, publication settings right; validates before saving and keeps the optimistic version. */
-export default function ContentEditor({ initial, canPublish, onSave, onClose, updatedAt, sectorOptions, subServiceOptions }: {
-  initial: ContentInput; canPublish: boolean; onSave: (value: ContentInput) => Promise<ContentRecord>; onClose?: () => void; updatedAt?: string; sectorOptions?: readonly string[]; subServiceOptions?: readonly { value: string; label: string }[];
+export default function ContentEditor({ initial, canPublish, onSave, onClose, updatedAt, sectorOptions, subServiceOptions, header }: {
+  initial: ContentInput; canPublish: boolean; onSave: (value: ContentInput) => Promise<ContentRecord>; onClose?: () => void; updatedAt?: string; sectorOptions?: readonly string[]; subServiceOptions?: readonly { value: string; label: string }[]; header?: { eyebrow: string; title: string };
 }) {
   const [input, setInput] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -55,10 +56,14 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
     const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void submit(); } };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   });
+  const requestClose = () => { if (!dirty) onClose?.(); else setConfirmDiscard(true); };
   const statuses = statusSchema.options.filter((s) => canPublish || editorStatuses.includes(s) || s === input.status);
-  return <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+  return <>
+    {header && <PageHeader eyebrow={header.eyebrow} title={header.title} description={<span className="font-mono">{input.slug}</span>}
+      actions={onClose && <Button type="button" variant="secondary" onClick={requestClose}>← Back to list</Button>} />}
+    <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
     <fieldset disabled={pending} className="min-w-0 border border-line bg-surface p-4 sm:p-6"><legend className="sr-only">Content</legend><KindForm input={input} onChange={change} errors={errors} /></fieldset>
-    <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+    <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
       <fieldset disabled={pending} className="space-y-4 border border-line bg-surface p-4 sm:p-5"><legend className="cye-label float-left mb-2 text-muted">Publication</legend>
         <Input label="Slug" required className="font-mono" readOnly={input.version > 0 || input.kind === 'partnership-pages' || input.kind === 'site-copy'} value={input.slug} onChange={(e) => setSlug(e.target.value)} error={errors.slug ?? errors.form}
           hint={input.kind === 'partnership-pages' ? 'The public Partnership page uses the fixed “partnership” slug.' : input.kind === 'site-copy' ? 'The public copy bundle uses the fixed “site” slug.' : input.version > 0 ? 'Slugs are locked after the first save.' : 'Lowercase letters, numbers and hyphens.'} wrapperClass="clear-both" />
@@ -146,7 +151,6 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
         <dl className="grid grid-cols-2 gap-3 border-t border-line pt-4 text-xs"><div><dt className="cye-label text-subtle">Version</dt><dd className="mt-1 font-mono">v{input.version}</dd></div>
           <div><dt className="cye-label text-subtle">Last saved</dt><dd className="mt-1 font-mono">{formatDate(saved, true)}</dd></div></dl>
         <Button type="submit" size="lg" loading={pending} className="w-full">Save record</Button>
-        {onClose && <Button type="button" variant="ghost" onClick={() => { if (!dirty) onClose(); else setConfirmDiscard(true); }} className="w-full">Back to list</Button>}
         <p role="status" className={`min-h-5 text-sm ${message?.ok ? 'text-success' : 'text-danger'}`}>{message?.text}</p>
         <p className="font-mono text-[11px] text-subtle">{dirty ? '● Unsaved changes' : '○ No unsaved changes'} · {label(input.kind)} · Ctrl/⌘ S</p>
       </fieldset>
@@ -163,5 +167,6 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
     >
       <p>You have unsaved edits on this record. Leaving now will discard them.</p>
     </ConfirmDialog>
-  </form>;
+  </form>
+  </>;
 }

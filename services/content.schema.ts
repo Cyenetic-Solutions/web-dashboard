@@ -65,6 +65,7 @@ const post = z.object({
   author: optional(120).default(''), is_featured: z.boolean(),
   seo_title: optional(70).default(''), seo_description: optional(160).default(''),
   file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), video_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''),
+  event_time: optional(60).optional(), platform: optional(80).optional(), live_streaming: optional(120).optional(),
 }).strict();
 
 const testimonialPhoto = z.preprocess(

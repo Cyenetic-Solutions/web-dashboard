@@ -33,7 +33,7 @@ export function newDocument(kind: ContentKind): ContentInput {
     case 'whitepapers': return { ...base, kind, data: { title: 'New whitepaper', summary: 'Technical research summary', cover_image: null, publish_date: null, content_markdown: 'Write whitepaper content here',
       category: 'Zero Trust Research', tags: [], author: 'Principal Security Architect', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'webinars': return { ...base, kind, data: { title: 'New webinar', summary: 'Recorded threat briefing overview', cover_image: null, publish_date: null, content_markdown: 'Webinar overview & notes',
-      category: 'Threat Briefing', tags: [], author: 'Red Team Operations', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
+      category: 'Threat Briefing', tags: [], author: 'Red Team Operations', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '', event_time: '', platform: '', live_streaming: '' } };
     case 'methodology': return { ...base, kind, data: { title: 'New methodology module', summary: 'Offensive framework module', cover_image: null, publish_date: null, content_markdown: 'Methodology phases and testing rules',
       category: 'Testing Framework', tags: [], author: 'Cyenetic Operations Team', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'partnerships': return { ...base, kind, data: { title: 'New partnership domain', tag: 'Strategic Alliance', summary: 'Describe this partnership ecosystem.', sort_order: 0 } };

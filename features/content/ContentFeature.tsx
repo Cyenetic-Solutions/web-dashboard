@@ -130,8 +130,8 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
   }
 
   if (editing) return <ImageUploadProvider>
-    <PageHeader eyebrow={`Content Studio / ${meta.title}`} title={editing.input.version ? `Edit ${meta.singular}` : `New ${meta.singular}`} description={<span className="font-mono">{editing.input.slug}</span>} />
-    <ContentEditor key={editing.id} initial={editing.input} updatedAt={editing.updatedAt} canPublish={canPublish} sectorOptions={sectorOptions} subServiceOptions={subServiceOptions} onSave={save} onClose={() => setEditing(null)} />
+    <ContentEditor key={editing.id} initial={editing.input} updatedAt={editing.updatedAt} canPublish={canPublish} sectorOptions={sectorOptions} subServiceOptions={subServiceOptions} onSave={save} onClose={() => setEditing(null)}
+      header={{ eyebrow: `Content Studio / ${meta.title}`, title: editing.input.version ? `Edit ${meta.singular}` : `New ${meta.singular}` }} />
   </ImageUploadProvider>;
 
   const actions = (r: ContentRecord) => {

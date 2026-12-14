@@ -7,7 +7,7 @@ import type { FormProps } from './types';
 const categories = ['Research', 'Advisory', 'Writeup', 'Guide', 'News', 'Case notes'];
 
 /** Blog post: title, subtitle, cover, publish date, Markdown body with inline images, category, tags, author, featured flag and SEO. */
-export default function PostForm({ value, onChange, errors }: FormProps<'posts'>) {
+export default function PostForm({ value, onChange, errors, showSchedule = false }: FormProps<'posts'> & { showSchedule?: boolean }) {
   const set = (patch: Partial<typeof value>) => onChange({ ...value, ...patch });
   const inlineImage = useImageUpload('blog-cover');
   return <div className="space-y-6">
@@ -33,6 +33,16 @@ export default function PostForm({ value, onChange, errors }: FormProps<'posts'>
       <Input label="Video / Webinar URL" maxLength={500} value={value.video_url ?? ''} onChange={(e) => set({ video_url: e.target.value })} error={errors.video_url}
         hint="Optional link to YouTube / Vimeo recording for webinars." />
     </div>
+    {showSchedule && (
+      <div className="grid gap-5 sm:grid-cols-3">
+        <Input label="Time" maxLength={60} value={value.event_time ?? ''} onChange={(e) => set({ event_time: e.target.value })} error={errors.event_time}
+          hint="e.g. 05.30 PM" />
+        <Input label="Platform" maxLength={80} value={value.platform ?? ''} onChange={(e) => set({ platform: e.target.value })} error={errors.platform}
+          hint="e.g. LinkedIn Live" />
+        <Input label="Live Streaming" maxLength={120} value={value.live_streaming ?? ''} onChange={(e) => set({ live_streaming: e.target.value })} error={errors.live_streaming}
+          hint="e.g. LinkedIn" />
+      </div>
+    )}
     <div>
       <TagInput label="Tags" max={10} value={value.tags} onChange={(tags) => set({ tags: tags.map((t) => t.toLowerCase()) })} hint="Up to 10. Press Enter or comma to add." />
       {errors.tags && <p className="mt-1 text-xs text-danger">{errors.tags}</p>}
