@@ -52,6 +52,7 @@ export async function navigate(page: Page, name: string) {
   const drawer = page.getByRole('dialog', { name: 'Navigation' });
   if (mobile) { await page.getByRole('button', { name: 'Open navigation' }).click(); await expect(drawer).toBeVisible(); }
   const nav = (mobile ? drawer : page).getByRole('navigation', { name: 'Workspaces' });
+  await expect(nav).toBeVisible();
   const link = nav.getByRole('link', { name, exact: true });
   if ((await link.count()) === 0) {
     const collapsed = nav.locator('button[aria-expanded="false"]');
