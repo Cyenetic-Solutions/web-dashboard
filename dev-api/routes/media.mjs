@@ -98,6 +98,48 @@ export function mediaRoutes(router, { store, storage }) {
     ctx.res.statusCode = 201;
     return { data: view(media) };
   });
+  const DOMAIN_PATTERN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+  const BUILTIN_CONSUMER = ['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'proton.me', 'protonmail.com'];
+  const BUILTIN_DISPOSABLE = ['mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com', 'temp-mail.org', 'yopmail.com', 'trashmail.com', 'getnada.com'];
+  const TEMP_KEYWORDS = ['tempmail', 'temp-mail', 'throwaway', 'disposable', 'guerrillamail', 'mailinator', '10minutemail', 'trashmail', 'fakeinbox', 'burnermail', 'yopmail'];
+  const normalizeDomain = (raw) => {
+    let v = String(raw ?? '').trim().toLowerCase();
+    if (v.includes('@')) v = v.split('@').pop() ?? '';
+    v = v.replace(/^https?:\/\//, '').split('/')[0]?.split(':')[0]?.replace(/^\.+|\.+$/g, '') ?? '';
+    return DOMAIN_PATTERN.test(v) ? v : null;
+  };
+  const policySnapshot = () => ({
+    consumerDomains: BUILTIN_CONSUMER,
+    disposableDomains: BUILTIN_DISPOSABLE,
+    tempKeywords: TEMP_KEYWORDS,
+    customBlockedDomains: [...new Set(store.data.blockedEmailDomains ?? [])].sort(),
+  });
+
+  router.get('/api/v1/public/email-policy', async () => ({ data: policySnapshot() }));
+  router.get(`${base}/blocked-domains`, async (ctx) => {
+    const actor = ctx.actor(); requirePermission(actor, 'media:write');
+    return { data: policySnapshot() };
+  });
+  router.post(`${base}/blocked-domains`, async (ctx) => {
+    const actor = ctx.actor(); requirePermission(actor, 'media:write');
+    const domain = normalizeDomain((await ctx.json()).domain);
+    if (!domain) throw badRequest('Enter a valid domain name (for example, example.com).');
+    const list = new Set(store.data.blockedEmailDomains ?? []);
+    list.add(domain);
+    store.data.blockedEmailDomains = [...list].sort();
+    store.save();
+    ctx.res.statusCode = 201;
+    return { data: policySnapshot() };
+  });
+  router.delete(`${base}/blocked-domains/:domain`, async (ctx) => {
+    const actor = ctx.actor(); requirePermission(actor, 'media:write');
+    const domain = normalizeDomain(decodeURIComponent(ctx.params.domain));
+    if (!domain) throw badRequest('Invalid domain name.');
+    store.data.blockedEmailDomains = (store.data.blockedEmailDomains ?? []).filter((d) => d !== domain);
+    store.save();
+    return { data: policySnapshot() };
+  });
+
   router.get(`${base}/:id/url`, async (ctx) => {
     const actor = ctx.actor(); requirePermission(actor, 'media:write');
     const media = store.data.media.find((m) => m.id === ctx.params.id);

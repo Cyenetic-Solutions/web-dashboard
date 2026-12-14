@@ -19,6 +19,27 @@ export async function listMedia(token: string, signal: AbortSignal, filters: { b
 export async function mediaUrl(id: string, token: string) {
   return dataOf(z.object({ url: z.string() })).parse(await request(`/api/v1/admin/media/${encodeURIComponent(id)}/url`, { token })).data.url;
 }
+export const emailPolicySchema = z.object({
+  consumerDomains: z.array(z.string()),
+  disposableDomains: z.array(z.string()),
+  tempKeywords: z.array(z.string()),
+  customBlockedDomains: z.array(z.string()),
+});
+export type EmailDomainPolicy = z.infer<typeof emailPolicySchema>;
+
+/** Lists built-in and custom blocked email domains for gated downloads. */
+export async function getBlockedEmailDomains(token: string, signal?: AbortSignal) {
+  return dataOf(emailPolicySchema).parse(await request('/api/v1/admin/media/blocked-domains', { token, signal })).data;
+}
+/** Adds a custom blocked domain to the corporate-email download policy. */
+export async function addBlockedEmailDomain(domain: string, token: string) {
+  return dataOf(emailPolicySchema).parse(await request('/api/v1/admin/media/blocked-domains', { token, method: 'POST', body: { domain } })).data;
+}
+/** Removes a custom blocked domain from the corporate-email download policy. */
+export async function removeBlockedEmailDomain(domain: string, token: string) {
+  return dataOf(emailPolicySchema).parse(await request(`/api/v1/admin/media/blocked-domains/${encodeURIComponent(domain)}`, { token, method: 'DELETE' })).data;
+}
+
 /** Updates alt text. */
 export async function updateMedia(id: string, altText: string, token: string) {
   return parseDataOrBare(mediaSchema, await request(`/api/v1/admin/media/${encodeURIComponent(id)}`, { token, method: 'PATCH', body: { altText } }));
