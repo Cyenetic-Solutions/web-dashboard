@@ -22,7 +22,16 @@ export default function KindForm({ input, onChange, errors }: { input: ContentIn
     case 'handbooks':
     case 'whitepapers':
     case 'webinars':
-    case 'methodology': return <PostForm value={input.data} errors={errors} showSchedule={input.kind === 'webinars'} onChange={(data) => onChange({ ...input, data })} />;
+    case 'methodology':
+      return (
+        <PostForm
+          value={input.data}
+          errors={errors}
+          showSchedule={input.kind === 'webinars'}
+          showPdf={input.kind === 'handbooks' || input.kind === 'whitepapers' || input.kind === 'methodology'}
+          onChange={(data) => onChange({ ...input, data })}
+        />
+      );
     case 'case-studies': return <CaseStudyForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'reports': return <ReportForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'team': return <TeamForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;

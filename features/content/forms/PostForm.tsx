@@ -2,12 +2,13 @@ import { Input, Switch, Textarea } from '@/components/ui/Field';
 import { TagInput } from '@/components/ui/Inputs';
 import MarkdownEditor from '@/components/ui/MarkdownEditor';
 import ImageField, { useImageUpload } from '../ImageField';
+import PdfAttachmentField from './PdfAttachmentField';
 import type { FormProps } from './types';
 
-const categories = ['Research', 'Advisory', 'Writeup', 'Guide', 'News', 'Case notes'];
+const categories = ['Research', 'Advisory', 'Writeup', 'Guide', 'News', 'Case notes', 'Architecture Standard', 'Operational Protocol', 'Testing Framework'];
 
 /** Blog post: title, subtitle, cover, publish date, Markdown body with inline images, category, tags, author, featured flag and SEO. */
-export default function PostForm({ value, onChange, errors, showSchedule = false }: FormProps<'posts'> & { showSchedule?: boolean }) {
+export default function PostForm({ value, onChange, errors, showSchedule = false, showPdf = false }: FormProps<'posts'> & { showSchedule?: boolean; showPdf?: boolean }) {
   const set = (patch: Partial<typeof value>) => onChange({ ...value, ...patch });
   const inlineImage = useImageUpload('blog-cover');
   return <div className="space-y-6">
@@ -27,12 +28,23 @@ export default function PostForm({ value, onChange, errors, showSchedule = false
       <Input label="Author" maxLength={120} value={value.author} onChange={(e) => set({ author: e.target.value })} error={errors.author} hint="Name shown in the byline." />
       <div className="border border-line bg-surface-2 px-3"><Switch label="Featured" hint="Shown in hero. At most two published posts can be featured." checked={value.is_featured} onChange={(is_featured) => set({ is_featured })} /></div>
     </div>
-    <div className="grid gap-5 sm:grid-cols-2">
-      <Input label="Download / Asset URL" maxLength={500} value={value.file_url ?? ''} onChange={(e) => set({ file_url: e.target.value })} error={errors.file_url}
-        hint="Optional link to downloadable PDF, handbook, or whitepaper asset." />
-      <Input label="Video / Webinar URL" maxLength={500} value={value.video_url ?? ''} onChange={(e) => set({ video_url: e.target.value })} error={errors.video_url}
-        hint="Optional link to YouTube / Vimeo recording for webinars." />
-    </div>
+    {showPdf ? (
+      <PdfAttachmentField
+        label="Downloadable PDF URL"
+        legend="Attached PDF Document (Upload or URL)"
+        emptyHint="Upload a .pdf file or paste a public PDF URL to serve on the website."
+        value={value.file_url ?? ''}
+        onChange={(file_url) => set({ file_url })}
+        error={errors.file_url}
+      />
+    ) : (
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Input label="Download / Asset URL" maxLength={500} value={value.file_url ?? ''} onChange={(e) => set({ file_url: e.target.value })} error={errors.file_url}
+          hint="Optional link to downloadable PDF, handbook, or whitepaper asset." />
+        <Input label="Video / Webinar URL" maxLength={500} value={value.video_url ?? ''} onChange={(e) => set({ video_url: e.target.value })} error={errors.video_url}
+          hint="Optional link to YouTube / Vimeo recording for webinars." />
+      </div>
+    )}
     {showSchedule && (
       <div className="grid gap-5 sm:grid-cols-3">
         <Input label="Time" maxLength={60} value={value.event_time ?? ''} onChange={(e) => set({ event_time: e.target.value })} error={errors.event_time}
