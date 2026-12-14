@@ -10,7 +10,7 @@ export default function Tabs<T extends string>({ tabs, value, onChange, label }:
     const next = tabs[(index + dir + tabs.length) % tabs.length];
     onChange(next.value); document.getElementById(`${id}-${next.value}`)?.focus();
   }
-  return <div role="tablist" aria-label={label} className="-mx-1 flex overflow-x-auto border-b border-line px-1">
+  return <div role="tablist" aria-label={label} className="-mx-1 flex overflow-x-auto overflow-y-hidden border-b border-line px-1">
     {tabs.map((tab, index) => <button key={tab.value} id={`${id}-${tab.value}`} role="tab" type="button" aria-selected={tab.value === value} tabIndex={tab.value === value ? 0 : -1}
       onClick={() => onChange(tab.value)} onKeyDown={(e) => key(e, index)}
       className="-mb-px min-h-11 shrink-0 whitespace-nowrap border-b-2 border-transparent px-4 font-mono text-xs uppercase tracking-wider text-muted hover:text-ink aria-selected:border-accent aria-selected:text-ink">{tab.label}</button>)}

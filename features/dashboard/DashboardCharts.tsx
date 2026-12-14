@@ -9,7 +9,7 @@ const statusColor = ['var(--accent)', 'var(--info)', 'var(--warning)', 'var(--su
 export default function DashboardCharts({ charts }: { charts: Charts }) {
   return <div className="grid gap-3 lg:grid-cols-2">
     <ChartCard title="Inquiry pipeline"><BarList label="Inquiries per status" data={charts.pipeline.map((p) => ({ label: label(p.status), value: p.count }))} /></ChartCard>
-    <ChartCard title="Report downloads · 30 days"><AreaChart label="Report downloads per day" data={charts.downloadsPerDay.map((d) => ({ label: d.date.slice(5), value: d.count }))} /></ChartCard>
+    <ChartCard title="Resource downloads · 30 days"><AreaChart label="Resource downloads per day" data={charts.downloadsPerDay.map((d) => ({ label: d.date.slice(5), value: d.count }))} /></ChartCard>
     <ChartCard title="Open findings by severity"><BarList label="Open findings by severity" data={charts.findingsBySeverity.map((s) => ({ label: label(s.severity), value: s.count, color: severityColor[s.severity] }))} /></ChartCard>
     <ChartCard title="Engagements by status"><Donut label="Engagements by status" data={charts.engagementsByStatus.map((s, i) => ({ label: label(s.status), value: s.count, color: statusColor[i % statusColor.length] }))} /></ChartCard>
   </div>;

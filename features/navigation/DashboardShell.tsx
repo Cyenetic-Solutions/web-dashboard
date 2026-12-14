@@ -20,14 +20,14 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, []);
   const skip = <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-accent focus:p-4 focus:text-cye-black">Skip to content</a>;
-  if (publicRoutes.some((route) => path === route || path.startsWith(`${route}/`)) || !session) return <>{skip}<main id="main" className="min-h-dvh">{children}</main></>;
+  if (publicRoutes.some((route) => path === route || path.startsWith(`${route}/`)) || !session) return <>{skip}<main id="main" className="min-h-dvh flow-root">{children}</main></>;
   return <>{skip}
-    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[256px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-line bg-surface lg:block">
+    <div className="relative lg:grid lg:h-dvh lg:grid-cols-[256px_minmax(0,1fr)] lg:overflow-hidden">
+      <aside className="relative hidden border-r border-line bg-surface lg:block lg:h-full lg:overflow-y-auto">
         <Link href="/" className="flex h-14 items-center border-b border-line px-6 font-display text-xl tracking-wider">CYENETIC <span className="ml-2 text-accent">/ADMIN</span></Link>
         <Sidebar />
       </aside>
-      <div className="min-w-0">
+      <div className="relative min-w-0 lg:h-full lg:overflow-y-auto">
         <Topbar onMenu={() => setMenu(true)} onPalette={() => setPalette(true)} />
         <main id="main" className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>

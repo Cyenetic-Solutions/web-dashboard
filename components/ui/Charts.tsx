@@ -22,14 +22,14 @@ export function AreaChart({ data, label, height = 140 }: { data: Datum[]; label:
   const width = 600, max = Math.max(1, ...data.map((d) => d.value));
   const points = data.map((d, i) => [data.length < 2 ? 0 : (i / (data.length - 1)) * width, height - (d.value / max) * (height - 8)] as const);
   const line = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  return <figure className="m-0">
+  return <figure className="relative m-0">
     <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="h-36 w-full" role="img" aria-label={label}>
       {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="0" x2={width} y1={height * f} y2={height * f} stroke="var(--border)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
       {points.length > 1 && <path d={`${line} L${width},${height} L0,${height} Z`} fill="var(--accent-soft)" />}
       {points.length > 1 && <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
     </svg>
     <figcaption className="mt-1 flex justify-between font-mono text-[11px] text-subtle"><span>{data[0]?.label}</span><span>max {max}</span><span>{data.at(-1)?.label}</span></figcaption>
-    <table className="sr-only"><caption>{label}</caption><tbody>{data.map((d) => <tr key={d.label}><th>{d.label}</th><td>{d.value}</td></tr>)}</tbody></table>
+    <div className="sr-only"><table><caption>{label}</caption><tbody>{data.map((d) => <tr key={d.label}><th>{d.label}</th><td>{d.value}</td></tr>)}</tbody></table></div>
   </figure>;
 }
 

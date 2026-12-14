@@ -27,7 +27,7 @@ export const navigation: { group: string; items: NavItem[] }[] = [
   ] },
   { group: 'Growth & CRM', items: [
     { href: '/crm/inquiries', title: 'Inquiries', permission: 'crm:read', keywords: 'kanban pipeline leads' },
-    { href: '/crm/report-downloads', title: 'Report downloads', permission: 'crm:read', keywords: 'lead analytics' },
+    { href: '/crm/report-downloads', title: 'Resource Downloads', permission: 'crm:read', keywords: 'lead analytics report downloads' },
     { href: '/crm/newsletter', title: 'Newsletter', permission: 'crm:read', keywords: 'subscribers' },
   ] },
   { group: 'War-Room', items: [

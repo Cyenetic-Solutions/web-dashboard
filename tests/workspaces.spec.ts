@@ -3,7 +3,7 @@ import { fixtures } from './fixtures';
 import { authHandlers, mockApi, navigate, signIn } from './mockApi';
 
 const pages: [string, string][] = [['Dashboard', 'Welcome back, Rafi'], ['Blog', 'Blog'], ['Case studies', 'Case studies'], ['Media library', 'Media library'],
-  ['Inquiries', 'Inquiry pipeline'], ['Report downloads', 'Report downloads'], ['Newsletter', 'Newsletter'], ['Engagements', 'Engagements'],
+  ['Inquiries', 'Inquiry pipeline'], ['Resource Downloads', 'Resource Downloads'], ['Newsletter', 'Newsletter'], ['Engagements', 'Engagements'],
   ['Findings', 'Findings'], ['Retests', 'Retests'], ['Certificates', 'Certificates'], ['Users & roles', 'Users & roles'], ['Audit log', 'Audit log']];
 
 test('every workspace renders from the API without page-level horizontal scroll', async ({ page }, testInfo) => {

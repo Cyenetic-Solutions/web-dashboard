@@ -67,7 +67,7 @@ export function positionBetween(before?: number, after?: number) {
 }
 
 const leadSchema = z.object({ id: z.string(), fullName: z.string(), email: z.string(), companyName: z.string().nullable(), emailDomain: z.string(),
-  isCorporate: z.boolean(), reportTitle: z.string(), downloadedAt: z.string() });
+  isCorporate: z.boolean(), resourceType: z.string().optional(), reportTitle: z.string(), downloadedAt: z.string() });
 export type ReportLead = z.infer<typeof leadSchema>;
 const domainSchema = z.object({ domain: z.string(), leads: z.number(), lastDownload: z.string(), reports: z.array(z.string()) });
 /** Leads and per-domain aggregation for a date range. */
