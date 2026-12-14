@@ -18,7 +18,19 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 git archive "${1:-HEAD}" | tar --no-same-owner --same-permissions -x -C "$context"
-docker build --tag "$image" --build-arg NEXT_PUBLIC_API_URL=https://api.cyenetic.com "$context"
+if [[ -n "${BUILDX_CACHE_DIR:-}" ]]; then
+  build_args=(--tag "$image" --build-arg NEXT_PUBLIC_API_URL=https://api.cyenetic.com --load)
+  if [[ -d "$BUILDX_CACHE_DIR" ]]; then
+    build_args+=(--cache-from "type=local,src=$BUILDX_CACHE_DIR")
+  fi
+  if [[ -n "${BUILDX_CACHE_OUT:-}" ]]; then
+    mkdir -p "$BUILDX_CACHE_OUT"
+    build_args+=(--cache-to "type=local,dest=$BUILDX_CACHE_OUT,mode=max")
+  fi
+  docker buildx build "${build_args[@]}" "$context"
+else
+  docker build --tag "$image" --build-arg NEXT_PUBLIC_API_URL=https://api.cyenetic.com "$context"
+fi
 docker run -d --name "$container" -p 127.0.0.1:3212:3000 "$image" >/dev/null
 
 ready=false

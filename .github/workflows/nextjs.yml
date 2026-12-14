@@ -6,12 +6,6 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      production_build:
-        description: Build the tested release.
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -46,7 +40,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:run
-      - run: npx playwright install --with-deps chromium
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-dashboard-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'next.config.*') }}
+          restore-keys: |
+            ${{ runner.os }}-dashboard-nextjs-${{ hashFiles('package-lock.json') }}-
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-dashboard-playwright-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v6
         if: failure()
@@ -62,16 +74,23 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --package-lock-only --omit=dev --audit-level=high
   container:
     name: Container smoke test
-    needs: [architecture, tests, security]
+    needs: [architecture, security]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Cache Docker layers
+        uses: actions/cache@v4
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-dashboard-buildx-${{ hashFiles('Dockerfile', 'package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-dashboard-buildx-
       - name: Validate Compose configuration
         env:
           COMPOSE_PROJECT_NAME: cyenetic-dashboard
@@ -80,16 +99,14 @@ jobs:
           trap 'rm -f .env.production' EXIT
           docker compose config --quiet
       - name: Build and exercise production container
+        env:
+          BUILDX_CACHE_DIR: /tmp/.buildx-cache
+          BUILDX_CACHE_OUT: /tmp/.buildx-cache-new
         run: bash scripts/check-container.sh
-  build:
-    name: Production build
-    needs: [architecture, tests, security, container]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+      - name: Rotate Docker Buildx cache
+        if: always() && !cancelled()
+        run: |
+          if [ -d /tmp/.buildx-cache-new ]; then
+            rm -rf /tmp/.buildx-cache
+            mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+          fi

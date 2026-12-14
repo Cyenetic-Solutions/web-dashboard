@@ -23,8 +23,6 @@ jobs:
   checks:
     name: Dashboard CI
     uses: ./.github/workflows/nextjs.yml
-    with:
-      production_build: true
 
   deploy:
     name: Deploy Production
