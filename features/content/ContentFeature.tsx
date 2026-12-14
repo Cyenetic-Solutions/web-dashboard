@@ -137,7 +137,7 @@ export default function ContentFeature({ kind }: { kind: ContentKind }) {
   const actions = (r: ContentRecord) => {
     const index = rows.indexOf(r);
     const isArchived = r.status === 'archived';
-    return <span className="flex flex-wrap items-center gap-1">
+    return <span className="inline-flex flex-nowrap items-center justify-end gap-1.5">
       {editable(r) ? <Button size="sm" variant="secondary" onClick={() => open(strip(r), r.updatedAt)} aria-label={`Edit ${r.data.title}`}>Edit</Button> : <span className="text-xs text-subtle">Read only</span>}
       {canPublish && !isArchived && <Button size="sm" variant="danger" onClick={() => { setProblem(''); setDeleting(r); }} aria-label={`Delete ${r.data.title}`}>Delete</Button>}
       {canPublish && isArchived && <Button size="sm" variant="danger" onClick={() => { setProblem(''); setHardDeleting(r); }} aria-label={`Permanently delete ${r.data.title}`}>Delete</Button>}
