@@ -3,7 +3,7 @@ import { can } from '../../services/permissions.ts';
 import { severities } from '../../services/ops.schema.ts';
 
 const closed = new Set(['FIXED_VERIFIED', 'RISK_ACCEPTED', 'FALSE_POSITIVE']);
-const openPipeline = ['NEW', 'SCOPING_CALL', 'RFP_REVIEW', 'PROPOSAL_SENT'];
+const openPipeline = ['NEW', 'ON_REVIEW', 'SCOPING'];
 const day = 86400_000;
 const readableBy = { CONTENT: 'content:read', INQUIRY: 'crm:read', SUBSCRIBER: 'crm:read', REPORT_LEAD: 'crm:read' };
 
@@ -29,7 +29,7 @@ export function dashboardRoutes(router, { store }) {
     const may = guard(ctx); const today = new Date(new Date().toISOString().slice(0, 10)).getTime();
     const count = (list, key, values) => values.map((value) => ({ [key]: value, count: list.filter((item) => item[key] === value).length }));
     return { data: {
-      pipeline: may('crm:read') ? count(store.data.inquiries, 'status', ['NEW', 'SCOPING_CALL', 'RFP_REVIEW', 'PROPOSAL_SENT', 'RETAINER_WON', 'LOST']) : [],
+      pipeline: may('crm:read') ? count(store.data.inquiries, 'status', ['NEW', 'ON_REVIEW', 'SCOPING', 'WIN', 'LOST']) : [],
       downloadsPerDay: may('crm:read') ? Array.from({ length: 30 }, (_, i) => { const start = today - (29 - i) * day; return { date: new Date(start).toISOString().slice(0, 10), count: leadsBetween(start, start + day) }; }) : [],
       findingsBySeverity: may('findings:read') ? count(store.data.findings.filter((f) => !closed.has(f.status)), 'severity', [...severities]) : [],
       engagementsByStatus: may('engagements:read') ? count(store.data.engagements, 'status', ['PLANNED', 'ACTIVE', 'REPORTING', 'RETESTING', 'COMPLETED', 'ON_HOLD', 'CANCELLED']).filter((r) => r.count > 0) : [],

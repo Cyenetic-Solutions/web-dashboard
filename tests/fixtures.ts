@@ -5,7 +5,7 @@ const list = (data: unknown[]) => ({ data, meta: { page: 1, pageSize: 100, total
 
 export const dashboard = {
   summary: { data: { openInquiries: 12, activeEngagements: 4, openCriticalHigh: 7, downloads30d: 63, downloadsDeltaPct: 18, publishedPosts: 9, confirmedSubscribers: 214 } },
-  charts: { data: { pipeline: [['NEW', 5], ['SCOPING_CALL', 3], ['RFP_REVIEW', 2], ['PROPOSAL_SENT', 2], ['RETAINER_WON', 4], ['LOST', 2]].map(([status, count]) => ({ status, count })),
+  charts: { data: { pipeline: [['NEW', 5], ['ON_REVIEW', 3], ['SCOPING', 2], ['WIN', 4], ['LOST', 2]].map(([status, count]) => ({ status, count })),
     downloadsPerDay: Array.from({ length: 30 }, (_, i) => ({ date: day(29 - i).slice(0, 10), count: (i * 7) % 5 + (i % 3) })),
     findingsBySeverity: [['CRITICAL', 2], ['HIGH', 5], ['MEDIUM', 9], ['LOW', 6], ['INFO', 3]].map(([severity, count]) => ({ severity, count })),
     engagementsByStatus: [['ACTIVE', 2], ['REPORTING', 1], ['RETESTING', 1], ['COMPLETED', 3]].map(([status, count]) => ({ status, count })) } },
@@ -16,7 +16,7 @@ export const dashboard = {
 const inquiry = (id: string, status: string, company: string, position: number, extra: object = {}) => ({ id, fullName: 'Jordan Lee', workEmail: `jordan@${company.toLowerCase().replace(/\W/g, '')}.example`, company, sector: 'FINANCE_BANKING',
   serviceType: 'WEB_APP', source: 'CONTACT_FORM', status, kanbanPosition: position, dealValue: 18000, currency: 'USD', createdAt: day(3), ...extra });
 export const board = { data: { NEW: [inquiry('i1', 'NEW', 'Northwind Pay', 1024), inquiry('i2', 'NEW', 'Contoso Health', 2048, { source: 'ESTIMATOR', estimatorPayload: { webApps: 3, apis: 2 } })],
-  SCOPING_CALL: [inquiry('i3', 'SCOPING_CALL', 'Fabrikam Retail', 1024)], RFP_REVIEW: [], PROPOSAL_SENT: [inquiry('i4', 'PROPOSAL_SENT', 'Tailspin SaaS', 1024)], RETAINER_WON: [], LOST: [] } };
+  ON_REVIEW: [inquiry('i3', 'ON_REVIEW', 'Fabrikam Retail', 1024)], SCOPING: [inquiry('i4', 'SCOPING', 'Tailspin SaaS', 1024)], WIN: [], LOST: [] } };
 export const engagement = { id: 'e1', code: 'ENG-2026-0042', projectName: 'Payments API assessment', clientOrganization: 'Northwind Pay', auditType: 'API', additionalCategories: [], testingMode: 'GREY_BOX',
   status: 'ACTIVE', startDate: day(10), endDate: day(-10), leadAuditor: { id: 'u2', fullName: 'Mina Auditor' }, progressPercent: 55, rulesOfEngagement: 'Testing window 22:00–06:00 UTC. No DoS.',
   scopeAssets: [{ type: 'url', value: 'https://api.northwind.example', notes: null }], members: [{ userId: 'u3', fullName: 'Sam Tester', roleLabel: 'API tester' }],

@@ -7,7 +7,7 @@ import { createEngagementRecord } from './ops.mjs';
 const csvCell = (value) => { const text = String(value ?? ''); return /[",\n\r]/.test(text) || /^[=+\-@]/.test(text) ? `"${text.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"` : text; };
 const toCsv = (rows, columns) => [columns.join(','), ...rows.map((row) => columns.map((c) => csvCell(row[c])).join(','))].join('\r\n');
 // Same values as services/crm.ts (that module imports the browser transport, so it cannot load in Node).
-const inquiryStatuses = ['NEW', 'SCOPING_CALL', 'RFP_REVIEW', 'PROPOSAL_SENT', 'RETAINER_WON', 'LOST'];
+const inquiryStatuses = ['NEW', 'ON_REVIEW', 'SCOPING', 'WIN', 'LOST'];
 const subscriberStatuses = ['PENDING', 'CONFIRMED', 'UNSUBSCRIBED', 'BOUNCED'];
 const newsletterNotifyKinds = ['case-studies', 'posts', 'webinars', 'cyber-news'];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,10 +19,14 @@ export function crmRoutes(router, { store }) {
   const find = (id) => store.data.inquiries.find((i) => i.id === id) ?? (() => { throw notFound('Inquiry not found'); })();
   const audit = (ctx, actor, action, inquiry, summary) => appendAudit(store, { actorEmail: actor.user.email, actorName: actor.user.fullName, action, resourceType: 'INQUIRY', resourceId: inquiry.id, summary, ipAddress: clientIp(ctx.req) });
 
+  const legacyStage = { RFP_REVIEW: 'ON_REVIEW', SCOPING_CALL: 'SCOPING', PROPOSAL_SENT: 'SCOPING', RETAINER_WON: 'WIN' };
   router.get(`${base}/board`, async (ctx) => {
     requirePermission(ctx.actor(), 'crm:read');
     const board = Object.fromEntries(inquiryStatuses.map((s) => [s, []]));
-    for (const inquiry of store.data.inquiries) board[inquiry.status].push(inquiry);
+    for (const inquiry of store.data.inquiries) {
+      const stage = legacyStage[inquiry.status] ?? inquiry.status;
+      if (board[stage]) board[stage].push({ ...inquiry, status: stage });
+    }
     for (const list of Object.values(board)) list.sort((a, b) => a.kanbanPosition - b.kanbanPosition);
     return { data: board };
   });
@@ -85,7 +89,7 @@ export function crmRoutes(router, { store }) {
     if (inquiry.convertedEngagementId) return { data: { engagementId: inquiry.convertedEngagementId } };
     const engagement = createEngagementRecord(store, { projectName: `${inquiry.company ?? inquiry.fullName} assessment`, clientOrganization: inquiry.company ?? inquiry.fullName,
       auditType: inquiry.serviceType ?? 'Penetration test', testingMode: 'GREY_BOX', startDate: new Date().toISOString().slice(0, 10), rulesOfEngagement: inquiry.scopeDetails }, actor);
-    Object.assign(inquiry, { convertedEngagementId: engagement.id, status: 'RETAINER_WON' });
+    Object.assign(inquiry, { convertedEngagementId: engagement.id, status: 'WIN' });
     audit(ctx, actor, 'INQUIRY_CONVERTED', inquiry, `Converted to ${engagement.code}`);
     return { data: { engagementId: engagement.id } };
   });

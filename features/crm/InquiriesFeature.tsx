@@ -36,7 +36,7 @@ function removeFromBoard(board: Board, id: string): Board {
   ) as Board;
 }
 
-/** Six-column inquiries Kanban board with drag-and-drop stage email notifications, detail drawer, and delete. */
+/** Five-column inquiries Kanban board with drag-and-drop stage email notifications, detail drawer, and delete. */
 export default function InquiriesFeature() {
   const { call, can } = useAuth();
   const state = useResource(async (t, s) => normalizeBoard(await loadBoard(t, s)), 'inquiries');
@@ -62,8 +62,12 @@ export default function InquiriesFeature() {
       const saved = await call((t) => moveInquiry(item.id, status, position, t, lostReason));
       state.setData((board) => (board ? moveInBoard(board, saved) : board));
       if (open?.id === item.id) setOpen(saved);
-      if (item.status !== status) {
-        setNotice({ text: `Moved to ${stageMeta[status].label} · Notification emailed to ${saved.workEmail}` });
+      if (item.status === 'NEW' && status === 'ON_REVIEW') {
+        setNotice({ text: `Moved to On Review · Review notification emailed to ${saved.workEmail}` });
+      } else if (item.status === 'ON_REVIEW' && status === 'SCOPING') {
+        setNotice({ text: `Moved to Scoping · Meeting scheduling email sent to ${saved.workEmail}` });
+      } else if (item.status !== status) {
+        setNotice({ text: `Moved to ${stageMeta[status].label}` });
       }
     } catch (err) {
       state.setData(() => before);
@@ -94,7 +98,7 @@ export default function InquiriesFeature() {
       <PageHeader
         eyebrow="Growth & CRM"
         title="Inquiries"
-        description="Contact and scoping pipeline. Drag a card or change its column to notify the responder by email."
+        description="Contact and scoping pipeline. Moving New → On Review sends a review email; moving On Review → Scoping emails the meeting scheduling link."
         actions={canWrite && <Button onClick={() => setCreating(true)}>New inquiry</Button>}
       />
       {notice && (

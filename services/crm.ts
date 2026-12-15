@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ApiError, dataOf, listOf, parseDataOrBare, query, request } from './http';
 
 /** Kanban stages in pipeline order. */
-export const inquiryStatuses = ['NEW', 'SCOPING_CALL', 'RFP_REVIEW', 'PROPOSAL_SENT', 'RETAINER_WON', 'LOST'] as const;
+export const inquiryStatuses = ['NEW', 'ON_REVIEW', 'SCOPING', 'WIN', 'LOST'] as const;
 export type InquiryStatus = (typeof inquiryStatuses)[number];
 const money = z.union([z.number(), z.string()]).nullable().optional();
 const normalizeSource = z.preprocess((v) => {
@@ -10,8 +10,19 @@ const normalizeSource = z.preprocess((v) => {
   const upper = v.toUpperCase();
   return upper === 'CONTACT' ? 'CONTACT_FORM' : upper;
 }, z.enum(['CONTACT_FORM', 'ESTIMATOR', 'MANUAL']));
+const LEGACY_STAGE_MAP: Record<string, InquiryStatus> = {
+  NEW: 'NEW',
+  ON_REVIEW: 'ON_REVIEW',
+  SCOPING: 'SCOPING',
+  WIN: 'WIN',
+  LOST: 'LOST',
+  RFP_REVIEW: 'ON_REVIEW',
+  SCOPING_CALL: 'SCOPING',
+  PROPOSAL_SENT: 'SCOPING',
+  RETAINER_WON: 'WIN',
+};
 const normalizeStatus = z.preprocess(
-  (v) => (typeof v === 'string' ? v.toUpperCase() : v),
+  (v) => (typeof v === 'string' ? LEGACY_STAGE_MAP[v.toUpperCase()] ?? v.toUpperCase() : v),
   z.enum(inquiryStatuses),
 );
 export const inquirySchema = z.object({
@@ -29,10 +40,14 @@ const noteSchema = z.object({ id: z.string(), body: z.string(), authorName: z.st
 export type InquiryNote = z.infer<typeof noteSchema>;
 const base = '/api/v1/admin/inquiries';
 
-/** All open-board inquiries grouped by status. */
+/** All open-board inquiries grouped into the five pipeline stages. */
 export async function loadBoard(token: string, signal: AbortSignal) {
   const raw = dataOf(z.record(z.string(), z.array(inquirySchema))).parse(await request(`${base}/board`, { token, signal })).data;
-  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k.toUpperCase(), v]));
+  const grouped: Record<string, Inquiry[]> = Object.fromEntries(inquiryStatuses.map((s) => [s, []]));
+  for (const list of Object.values(raw)) {
+    for (const item of list) grouped[item.status].push(item);
+  }
+  return grouped;
 }
 /** Persists a Kanban move; LOST requires a reason (validated again by the API). */
 export async function moveInquiry(id: string, status: InquiryStatus, position: number, token: string, lostReason?: string) {

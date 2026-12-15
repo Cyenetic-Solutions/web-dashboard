@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import Drawer from '@/components/ui/Drawer';
 import { Textarea } from '@/components/ui/Field';
@@ -10,7 +10,7 @@ import { stageMeta } from './crm.data';
 import InquiryCard from './InquiryCard';
 
 type Board = Record<InquiryStatus, Inquiry[]>;
-/** Six-column pipeline: drag between columns on desktop, column tabs and "Move to" on mobile. Moves are optimistic with rollback. */
+/** Five-column pipeline: drag between columns on desktop, column tabs and "Move to" on mobile. Moves are optimistic with rollback. */
 export default function InquiryBoard({ board, canMove, onOpen, onDelete, persist }: { board: Board; canMove: boolean; onOpen: (item: Inquiry) => void; onDelete?: (item: Inquiry) => void;
   persist: (item: Inquiry, status: InquiryStatus, position: number, lostReason?: string) => Promise<void> }) {
   const [column, setColumn] = useState<InquiryStatus>('NEW');
@@ -18,6 +18,32 @@ export default function InquiryBoard({ board, canMove, onOpen, onDelete, persist
   const [lost, setLost] = useState<{ item: Inquiry; index: number } | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
+  const topScrollRef = useRef<HTMLDivElement>(null);
+  const boardScrollRef = useRef<HTMLDivElement>(null);
+  const syncingRef = useRef<'top' | 'board' | null>(null);
+  const [scrollWidth, setScrollWidth] = useState(0);
+
+  useEffect(() => {
+    const el = boardScrollRef.current;
+    if (!el) return;
+    const measure = () => setScrollWidth(el.scrollWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [board]);
+
+  function syncScroll(source: 'top' | 'board') {
+    if (syncingRef.current && syncingRef.current !== source) return;
+    const from = source === 'top' ? topScrollRef.current : boardScrollRef.current;
+    const to = source === 'top' ? boardScrollRef.current : topScrollRef.current;
+    if (!from || !to) return;
+    syncingRef.current = source;
+    to.scrollLeft = from.scrollLeft;
+    requestAnimationFrame(() => {
+      if (syncingRef.current === source) syncingRef.current = null;
+    });
+  }
   async function move(item: Inquiry, status: InquiryStatus, index = board[status].length) {
     if (status === 'LOST' && !lost) { setLost({ item, index }); setReason(''); return; }
     const target = board[status].filter((i) => i.id !== item.id);
@@ -32,7 +58,19 @@ export default function InquiryBoard({ board, canMove, onOpen, onDelete, persist
   return <>
     <div className="lg:hidden"><Tabs label="Pipeline stage" value={column} onChange={setColumn} tabs={inquiryStatuses.map((s) => ({ value: s, label: `${stageMeta[s].label} ${board[s].length}` }))} /></div>
     {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
-    <div className="mt-4 lg:mt-0 lg:flex lg:gap-3 lg:overflow-x-auto lg:pb-2">
+    <div
+      ref={topScrollRef}
+      aria-label="Scroll pipeline columns"
+      onScroll={() => syncScroll('top')}
+      className="hidden lg:mb-2 lg:block lg:overflow-x-auto lg:overflow-y-hidden"
+    >
+      <div style={{ width: scrollWidth, height: 1 }} />
+    </div>
+    <div
+      ref={boardScrollRef}
+      onScroll={() => syncScroll('board')}
+      className="mt-4 lg:mt-0 lg:flex lg:gap-3 lg:overflow-x-auto lg:pb-2"
+    >
       {inquiryStatuses.map((status) => {
         const items = board[status];
         const total = items.reduce((sum, i) => sum + (Number(i.dealValue) || 0), 0);
