@@ -92,7 +92,7 @@ export default function ImageField({ label, value, onChange, purpose, errors, pr
     try {
       const image = await upload(file, {
         onProgress: (fraction) => setStatus((prev) => ({ stage: prev?.stage ?? 'uploading', percent: Math.round(fraction * 100) })),
-        onStage: (stage) => setStatus((prev) => ({ stage, percent: stage === 'scanning' ? 100 : (prev?.percent ?? 0) })),
+        onStage: (stage) => setStatus((prev) => ({ stage, percent: stage === 'validating' ? 100 : (prev?.percent ?? 0) })),
       });
       onChange({ url: image.url, alt: value?.alt || image.alt });
     } catch (err) {
@@ -118,7 +118,7 @@ export default function ImageField({ label, value, onChange, purpose, errors, pr
     </div>
     <div className="flex flex-wrap items-center gap-2">
       <Button type="button" variant="secondary" size="sm" loading={status !== null} onClick={() => picker.current?.click()}>
-        {status ? (status.stage === 'scanning' ? 'Scanning...' : `Uploading ${status.percent}%`) : 'Upload image'}
+        {status ? (status.stage === 'validating' ? 'Validating...' : `Uploading ${status.percent}%`) : 'Upload image'}
       </Button>
       {value && <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>Remove image</Button>}
       <span className="text-xs text-muted">{hint ?? 'JPG, PNG or WebP, up to 5 MB.'}</span>

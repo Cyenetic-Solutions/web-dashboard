@@ -46,7 +46,7 @@ export default function PdfAttachmentField({
       const url = await uploadPdf(
         file,
         (fraction) => setUploadStatus((prev) => ({ stage: prev?.stage ?? 'uploading', percent: Math.round(fraction * 100) })),
-        (stage) => setUploadStatus((prev) => ({ stage, percent: stage === 'scanning' ? 100 : (prev?.percent ?? 0) })),
+        (stage) => setUploadStatus((prev) => ({ stage, percent: stage === 'validating' ? 100 : (prev?.percent ?? 0) })),
       );
       onChange(url);
     } catch (err) {
@@ -118,8 +118,8 @@ export default function PdfAttachmentField({
             onClick={() => pdfPicker.current?.click()}
           >
             {uploadStatus
-              ? uploadStatus.stage === 'scanning'
-                ? 'Scanning...'
+              ? uploadStatus.stage === 'validating'
+                ? 'Validating...'
                 : `Uploading ${uploadStatus.percent}%`
               : 'Upload PDF'}
           </Button>

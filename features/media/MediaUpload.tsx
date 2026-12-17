@@ -3,10 +3,10 @@ import { useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import UploadProgress from '@/components/ui/UploadProgress';
 import { useAuth } from '@/providers/AuthProvider';
-import { purposes, uploadMedia, type MediaAsset, type UploadStage } from '@/services/media';
+import { purposes, uploadMedia, validateMediaFile, type MediaAsset, type UploadStage } from '@/services/media';
 import { label } from '@/components/format';
 
-/** File picker that uploads through the API with a progress bar and scanning indicator; nothing is marked uploaded until the API confirms. */
+/** File picker that validates whitelisted file types/sizes and uploads through the API with progress. */
 export default function MediaUpload({ onUploaded }: { onUploaded: (asset: MediaAsset) => void }) {
   const { call } = useAuth();
   const input = useRef<HTMLInputElement>(null);
@@ -16,6 +16,12 @@ export default function MediaUpload({ onUploaded }: { onUploaded: (asset: MediaA
 
   async function upload(file: File) {
     setError('');
+    const validationError = validateMediaFile(file, purpose);
+    if (validationError) {
+      setError(validationError);
+      if (input.current) input.current.value = '';
+      return;
+    }
     setStatus({ stage: 'uploading', percent: 0 });
     try {
       const asset = await call((token) =>
@@ -24,7 +30,7 @@ export default function MediaUpload({ onUploaded }: { onUploaded: (asset: MediaA
           purpose,
           token,
           (fraction) => setStatus((prev) => ({ stage: prev?.stage ?? 'uploading', percent: Math.round(fraction * 100) })),
-          (stage) => setStatus((prev) => ({ stage, percent: stage === 'scanning' ? 100 : (prev?.percent ?? 0) })),
+          (stage) => setStatus((prev) => ({ stage, percent: stage === 'validating' ? 100 : (prev?.percent ?? 0) })),
         ),
       );
       onUploaded(asset);
@@ -43,7 +49,7 @@ export default function MediaUpload({ onUploaded }: { onUploaded: (asset: MediaA
           {purposes.map((p) => <option key={p} value={p}>{label(p.replace('-', '_'))}</option>)}
         </select>
         <Button type="button" onClick={() => input.current?.click()} loading={status !== null}>
-          {status ? (status.stage === 'scanning' ? 'Scanning...' : `Uploading ${status.percent}%`) : 'Upload file'}
+          {status ? (status.stage === 'validating' ? 'Validating...' : `Uploading ${status.percent}%`) : 'Upload file'}
         </Button>
         <input ref={input} type="file" hidden accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4,video/webm" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
       </div>

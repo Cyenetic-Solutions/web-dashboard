@@ -44,7 +44,32 @@ export async function removeBlockedEmailDomain(domain: string, token: string) {
 export async function updateMedia(id: string, altText: string, token: string) {
   return parseDataOrBare(mediaSchema, await request(`/api/v1/admin/media/${encodeURIComponent(id)}`, { token, method: 'PATCH', body: { altText } }));
 }
-export type UploadStage = 'uploading' | 'scanning';
+export type UploadStage = 'uploading' | 'validating';
+
+const MB = 1024 * 1024;
+const purposeRules: Record<(typeof purposes)[number], { types: readonly string[]; exts: readonly string[]; maxBytes: number }> = {
+  'blog-cover': { types: ['image/jpeg', 'image/png', 'image/webp'], exts: ['jpg', 'jpeg', 'png', 'webp'], maxBytes: 5 * MB },
+  'case-cover': { types: ['image/jpeg', 'image/png', 'image/webp'], exts: ['jpg', 'jpeg', 'png', 'webp'], maxBytes: 5 * MB },
+  'client-logo': { types: ['image/jpeg', 'image/png', 'image/webp'], exts: ['jpg', 'jpeg', 'png', 'webp'], maxBytes: 5 * MB },
+  'team-photo': { types: ['image/jpeg', 'image/png', 'image/webp'], exts: ['jpg', 'jpeg', 'png', 'webp'], maxBytes: 5 * MB },
+  avatar: { types: ['image/jpeg', 'image/png', 'image/webp'], exts: ['jpg', 'jpeg', 'png', 'webp'], maxBytes: 5 * MB },
+  'report-pdf': { types: ['application/pdf'], exts: ['pdf'], maxBytes: 50 * MB },
+  'finding-video': { types: ['video/mp4', 'video/webm'], exts: ['mp4', 'webm'], maxBytes: 100 * MB },
+  'finding-evidence': { types: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], exts: ['jpg', 'jpeg', 'png', 'webp', 'pdf'], maxBytes: 20 * MB },
+};
+
+/** Validates file size, whitelisted MIME type, and file extension before uploading. */
+export function validateMediaFile(file: File, purpose: (typeof purposes)[number]): string | null {
+  if (file.size === 0) return 'File cannot be empty.';
+  const rule = purposeRules[purpose];
+  if (file.size > rule.maxBytes) return `Files for ${purpose} must be ${Math.round(rule.maxBytes / MB)} MB or smaller.`;
+  const ext = file.name.includes('.') ? file.name.split('.').pop()?.toLowerCase() ?? '' : '';
+  const typeOk = file.type ? rule.types.includes(file.type) : false;
+  const extOk = ext ? rule.exts.includes(ext) : false;
+  if (!typeOk && !extOk) return `Allowed formats for ${purpose}: ${rule.exts.map((e) => `.${e}`).join(', ')}.`;
+  if (ext && !rule.exts.includes(ext)) return `File extension .${ext} is not allowed for ${purpose}.`;
+  return null;
+}
 
 /** Multipart upload with progress; the API validates magic bytes and size and stores the file. The live API reads `purpose` from the query string only. */
 export function uploadMedia(
@@ -61,7 +86,7 @@ export function uploadMedia(
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     onStage?.('uploading');
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
-    xhr.upload.onload = () => { onProgress(1); onStage?.('scanning'); };
+    xhr.upload.onload = () => { onProgress(1); onStage?.('validating'); };
     xhr.onerror = () => reject(new ApiError(0, 'Upload failed: the API could not be reached.', 'NETWORK'));
     xhr.onload = () => {
       let payload: unknown = null; try { payload = JSON.parse(xhr.responseText); } catch { payload = null; }
