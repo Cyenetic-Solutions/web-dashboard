@@ -1,9 +1,11 @@
 "use client";
-import { useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
 import Markdown from '../Markdown';
 import { Field, controlClass } from './Field';
 import { TABLE_TEMPLATE, clipboardTableToMarkdown } from './markdownTable';
 
+type Snapshot = { value: string; start: number; end: number };
+type EditOp = 'type' | 'delete' | 'other';
 type Edit = { before: string; after?: string; placeholder?: string; line?: boolean };
 const tools: readonly (Edit & { label: string; icon: string; key?: string })[] = [
   { label: 'Bold', icon: 'B', before: '**', after: '**', placeholder: 'bold text', key: 'b' },
@@ -33,11 +35,64 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
 }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const history = useRef<{ stack: Snapshot[]; index: number; lastOp: EditOp }>({
+    stack: [{ value, start: 0, end: 0 }],
+    index: 0,
+    lastOp: 'other',
+  });
+  const [histFlags, setHistFlags] = useState({ undo: false, redo: false });
   const [mode, setMode] = useState<'write' | 'preview'>('write');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [color, setColor] = useState('#FF5C00');
   const words = value.trim().split(/\s+/).filter(Boolean).length;
+
+  useEffect(() => {
+    const h = history.current;
+    if (h.stack[h.index]?.value !== value) {
+      history.current = { stack: [{ value, start: 0, end: 0 }], index: 0, lastOp: 'other' };
+      setHistFlags({ undo: false, redo: false });
+    }
+  }, [value]);
+
+  function syncFlags() {
+    const h = history.current;
+    setHistFlags({ undo: h.index > 0, redo: h.index < h.stack.length - 1 });
+  }
+
+  function commit(next: string, start: number, end: number, op: EditOp = 'other') {
+    const h = history.current;
+    const current = h.stack[h.index];
+    if (current && current.value === next) return;
+    const coalesceType =
+      op === 'type' &&
+      current &&
+      next.length === current.value.length + 1 &&
+      !/\s/.test(next[start - 1] ?? '');
+    if (op !== 'other' && h.lastOp === op && h.index === h.stack.length - 1 && (op === 'delete' || coalesceType)) {
+      h.stack[h.index] = { value: next, start, end };
+    } else {
+      h.stack = h.stack.slice(0, h.index + 1);
+      h.stack.push({ value: next, start, end });
+      if (h.stack.length > 100) h.stack.shift();
+      h.index = h.stack.length - 1;
+    }
+    h.lastOp = op;
+    syncFlags();
+    onChange(next);
+  }
+
+  function restore(delta: -1 | 1) {
+    const h = history.current;
+    const nextIndex = h.index + delta;
+    if (nextIndex < 0 || nextIndex >= h.stack.length) return;
+    h.index = nextIndex;
+    h.lastOp = 'other';
+    const snap = h.stack[nextIndex];
+    syncFlags();
+    onChange(snap.value);
+    requestAnimationFrame(() => { area.current?.focus(); area.current?.setSelectionRange(snap.start, snap.end); });
+  }
 
   function apply({ before, after = '', placeholder = '', line }: Edit) {
     const el = area.current; if (!el) return;
@@ -46,8 +101,10 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
     if (line) { while (start > 0 && value[start - 1] !== '\n') start--; }
     const picked = value.slice(start, end) || placeholder;
     const body = line ? picked.split('\n').map((l) => before + l).join('\n') : before + picked + after;
-    onChange(value.slice(0, start) + body + value.slice(end));
-    requestAnimationFrame(() => { el.focus(); const from = start + before.length; el.setSelectionRange(from, from + picked.length); });
+    const from = start + before.length;
+    const next = value.slice(0, start) + body + value.slice(end);
+    commit(next, from, from + picked.length);
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(from, from + picked.length); });
   }
   function applyColor(hex: string) {
     apply({ before: `{color:${hex}}`, after: '{/color}', placeholder: 'colored text' });
@@ -63,8 +120,8 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
     const end = el ? el.selectionEnd : value.length;
     const padBefore = start > 0 && value[start - 1] !== '\n' ? '\n\n' : start > 1 && value[start - 2] !== '\n' ? '\n' : '';
     const padAfter = end < value.length && value[end] !== '\n' ? '\n\n' : '\n';
-    onChange(value.slice(0, start) + padBefore + snippet + padAfter + value.slice(end));
     const cursor = start + padBefore.length + snippet.length;
+    commit(value.slice(0, start) + padBefore + snippet + padAfter + value.slice(end), cursor, cursor);
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(cursor, cursor); });
   }
   async function upload(file: File) {
@@ -76,7 +133,10 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
   }
   function key(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (!(event.metaKey || event.ctrlKey)) return;
-    const tool = tools.find((t) => t.key === event.key.toLowerCase());
+    const k = event.key.toLowerCase();
+    if (k === 'z') { event.preventDefault(); restore(event.shiftKey ? 1 : -1); return; }
+    if (k === 'y') { event.preventDefault(); restore(1); return; }
+    const tool = tools.find((t) => t.key === k);
     if (tool) { event.preventDefault(); apply(tool); }
   }
   const imageFrom = (files: FileList | null) => Array.from(files ?? []).find((f) => f.type.startsWith('image/'));
@@ -94,6 +154,10 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
   return <Field label={label} required={required} error={error ?? (problem || undefined)} hint={<span className="font-mono">{hint ? `${hint} · ` : ''}{status}</span>}>{(id, d) => <div className="border border-line focus-within:border-accent">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 p-1">
       <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap gap-0.5">
+        <button type="button" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" disabled={mode === 'preview' || !histFlags.undo}
+          onClick={() => restore(-1)} className="grid min-h-9 min-w-8 place-items-center px-1.5 font-mono text-xs hover:bg-surface-3 hover:text-accent-strong disabled:opacity-40">↶</button>
+        <button type="button" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" disabled={mode === 'preview' || !histFlags.redo}
+          onClick={() => restore(1)} className="grid min-h-9 min-w-8 place-items-center px-1.5 font-mono text-xs hover:bg-surface-3 hover:text-accent-strong disabled:opacity-40">↷</button>
         {tools.map((t) => <button key={t.label} type="button" title={t.key ? `${t.label} (Ctrl/⌘ ${t.key.toUpperCase()})` : t.label} aria-label={t.label} disabled={mode === 'preview'}
           onClick={() => apply(t)} className="grid min-h-9 min-w-9 place-items-center px-1.5 font-mono text-xs hover:bg-surface-3 hover:text-accent-strong disabled:opacity-40">{t.icon}</button>)}
         <div className="flex items-center">
@@ -113,7 +177,8 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
       <div role="tablist" aria-label={`${label} mode`} className="flex border border-line-strong">{tab('write', 'Write')}{tab('preview', 'Preview')}</div>
     </div>
     {mode === 'write'
-      ? <textarea ref={area} id={id} aria-describedby={d} aria-invalid={!!error || undefined} rows={rows} spellCheck value={value} onChange={(e) => onChange(e.target.value)}
+      ? <textarea ref={area} id={id} aria-describedby={d} aria-invalid={!!error || undefined} rows={rows} spellCheck value={value}
+        onChange={(e) => { const next = e.target.value; commit(next, e.target.selectionStart, e.target.selectionEnd, next.length < value.length ? 'delete' : 'type'); }}
         onKeyDown={key} onPaste={paste} onDrop={drop} className={`${controlClass} border-0 font-mono text-[13px] leading-6`} />
       : <div id={id} tabIndex={0} aria-label={`${label} preview`} className="min-h-64 bg-surface p-5">{value.trim() ? <Markdown source={value} /> : <p className="text-sm text-subtle">Nothing to preview yet.</p>}</div>}
   </div>}</Field>;

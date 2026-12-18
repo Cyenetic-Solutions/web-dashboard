@@ -111,3 +111,33 @@ it('applies selected font color to text and preserves non-black Word table color
   });
   expect(box.value).toContain('| {color:#e11d48}Critical{/color} | Open |');
 });
+
+it('supports undo and redo across typing, deleting, formatting, color and table actions', () => {
+  render(<Harness initial="Hello" />);
+  const box = screen.getByRole('textbox', { name: /Description/i }) as HTMLTextAreaElement;
+
+  box.setSelectionRange(0, 5);
+  fireEvent.click(screen.getByRole('button', { name: 'Bold' }));
+  expect(box.value).toBe('**Hello**');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Insert table' }));
+  expect(box.value).toContain('| Column 1 | Column 2 | Column 3 |');
+
+  fireEvent.change(box, { target: { value: 'Updated', selectionStart: 7, selectionEnd: 7 } });
+  expect(box.value).toBe('Updated');
+
+  fireEvent.keyDown(box, { key: 'z', ctrlKey: true });
+  expect(box.value).toContain('| Column 1 | Column 2 | Column 3 |');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  expect(box.value).toBe('**Hello**');
+
+  fireEvent.keyDown(box, { key: 'z', ctrlKey: true });
+  expect(box.value).toBe('Hello');
+
+  fireEvent.keyDown(box, { key: 'z', ctrlKey: true, shiftKey: true });
+  expect(box.value).toBe('**Hello**');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
+  expect(box.value).toContain('| Column 1 | Column 2 | Column 3 |');
+});
