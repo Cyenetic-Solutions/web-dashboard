@@ -19,3 +19,27 @@ it('never renders raw HTML, script links or non-https images', () => {
   expect(container.querySelector('a')).toBeNull();
   expect(container).toHaveTextContent('<img src=x onerror=alert(1)>');
 });
+
+it('renders markdown tables with alignment, inline formatting and escaped pipes', () => {
+  const source = [
+    'Summary:',
+    '| Control | Status | Score |',
+    '| :--- | :---: | ---: |',
+    '| **MFA** | `Pass` | 100 \\| 100 |',
+    '| [SSO](https://example.com) | _Pending_ | 50 |',
+  ].join('\n');
+  render(<Markdown source={source} />);
+  expect(screen.getByRole('table')).toBeInTheDocument();
+  expect(screen.getAllByRole('columnheader')).toHaveLength(3);
+  expect(screen.getByRole('columnheader', { name: 'Status' })).toHaveClass('text-center');
+  expect(screen.getByRole('columnheader', { name: 'Score' })).toHaveClass('text-right');
+  expect(screen.getByRole('cell', { name: '100 | 100' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'SSO' })).toHaveAttribute('href', 'https://example.com');
+});
+
+it('renders validated hex font colors and ignores non-hex color values', () => {
+  render(<Markdown source={'{color:#FF5C00}**Alert**{/color} and {color:red}plain{/color}'} />);
+  const colored = screen.getByText('Alert').closest('span');
+  expect(colored).toHaveStyle({ color: '#FF5C00' });
+  expect(screen.getByText(/\{color:red\}plain\{\/color\}/)).toBeInTheDocument();
+});

@@ -7,7 +7,7 @@ export function safeHref(url: string) { return /^(https?:\/\/|mailto:|\/(?!\/)|#
 /** Images must come from an https origin (or local dev uploads during development). */
 export function safeImage(url: string) { return isImageUrl(url.trim()) ? url.trim() : null; }
 
-const inlinePattern = /(`[^`]+`)|!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|~~([^~]+)~~/g;
+const inlinePattern = /(`[^`]+`)|!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|~~([^~]+)~~|\{color:(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}))\}([\s\S]*?)\{\/color\}/g;
 
 /** Renders inline Markdown (code, images, links, bold, italic, strike) as React nodes; raw HTML is shown as text. */
 function inline(source: string, key: string): ReactNode[] {
@@ -22,6 +22,7 @@ function inline(source: string, key: string): ReactNode[] {
     else if (m[7] ?? m[8]) out.push(<strong key={k}>{inline(m[7] ?? m[8], k)}</strong>);
     else if (m[9] ?? m[10]) out.push(<em key={k}>{inline(m[9] ?? m[10], k)}</em>);
     else if (m[11]) out.push(<del key={k}>{inline(m[11], k)}</del>);
+    else if (m[12] && m[13] !== undefined) out.push(<span key={k} style={{ color: m[12] }}>{inline(m[13], k)}</span>);
     last = m.index + m[0].length;
   }
   if (last < source.length) out.push(source.slice(last));
@@ -31,13 +32,33 @@ function inline(source: string, key: string): ReactNode[] {
 const figure = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/;
 const headings = ['h1', 'h2', 'h3', 'h4'] as const;
 const headingClass = ['font-sans text-2xl font-bold tracking-tight', 'font-sans text-xl font-semibold tracking-tight', 'text-lg font-semibold', 'text-base font-semibold'];
+const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' } as const;
+type Align = keyof typeof alignClass;
 
-/** Splits Markdown into block elements: headings, lists, quotes, code fences, dividers, figures and paragraphs. */
+function splitTableRow(line: string): string[] {
+  const trimmed = line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '');
+  return trimmed.split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|'));
+}
+
+function parseTableAlignments(line: string): Align[] | null {
+  if (!line.includes('|')) return null;
+  const cells = splitTableRow(line);
+  if (!cells.length || !cells.every((c) => /^:?-{1,}:?$/.test(c))) return null;
+  return cells.map((c) => (c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : 'left'));
+}
+
+function isTableStart(lines: string[], index: number): boolean {
+  if (index + 1 >= lines.length || !lines[index].includes('|')) return false;
+  const aligns = parseTableAlignments(lines[index + 1]);
+  return !!aligns && splitTableRow(lines[index]).length === aligns.length;
+}
+
+/** Splits Markdown into block elements: headings, lists, quotes, code fences, dividers, tables, figures and paragraphs. */
 function blocks(source: string): ReactNode[] {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const out: ReactNode[] = [];
   let i = 0;
-  const take = (test: (line: string) => boolean) => { const chunk: string[] = []; while (i < lines.length && test(lines[i])) chunk.push(lines[i++]); return chunk; };
+  const take = (test: (line: string, idx: number) => boolean) => { const chunk: string[] = []; while (i < lines.length && test(lines[i], i)) chunk.push(lines[i++]); return chunk; };
   while (i < lines.length) {
     const line = lines[i];
     const k = `b${i}`;
@@ -66,13 +87,42 @@ function blocks(source: string): ReactNode[] {
       out.push(<ol key={k} className="list-decimal space-y-1 pl-6">{items.map((item, j) => <li key={j}>{inline(item, `${k}-${j}`)}</li>)}</ol>);
       continue;
     }
+    if (isTableStart(lines, i)) {
+      const headers = splitTableRow(lines[i]);
+      const aligns = parseTableAlignments(lines[i + 1])!;
+      i += 2;
+      const bodyLines = take((l) => !!l.trim() && l.includes('|') && !/^(#{1,4}\s|```|>)/.test(l));
+      const rows = bodyLines.map((l) => {
+        const cells = splitTableRow(l);
+        return headers.map((_, c) => cells[c] ?? '');
+      });
+      out.push(
+        <div key={k} className="overflow-x-auto border border-line">
+          <table className="w-full border-collapse text-sm">
+            <thead className="bg-surface-2">
+              <tr>{headers.map((cell, c) => <th key={c} className={`border-b border-r border-line px-3 py-2 font-semibold last:border-r-0 ${alignClass[aligns[c]]}`}>{inline(cell, `${k}-h-${c}`)}</th>)}</tr>
+            </thead>
+            {rows.length > 0 && (
+              <tbody>
+                {rows.map((row, r) => (
+                  <tr key={r} className="border-t border-line">
+                    {row.map((cell, c) => <td key={c} className={`border-r border-line px-3 py-2 align-top last:border-r-0 ${alignClass[aligns[c]]}`}>{inline(cell, `${k}-r${r}-${c}`)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            )}
+          </table>
+        </div>,
+      );
+      continue;
+    }
     const fig = figure.exec(line.trim());
     if (fig && safeImage(fig[2])) {
       out.push(<figure key={k} className="space-y-2"><img src={safeImage(fig[2]) ?? undefined} alt={fig[1]} className="max-h-[480px] w-full border border-line object-contain" />
         {fig[3] && <figcaption className="text-center text-xs text-muted">{fig[3]}</figcaption>}</figure>);
       i++; continue;
     }
-    const para = take((l) => !!l.trim() && !/^(#{1,4}\s|```|>|\s*[-*+]\s|\s*\d+[.)]\s|-{3,}\s*$)/.test(l));
+    const para = take((l, idx) => !!l.trim() && !/^(#{1,4}\s|```|>|\s*[-*+]\s|\s*\d+[.)]\s|-{3,}\s*$)/.test(l) && !isTableStart(lines, idx));
     if (!para.length) { out.push(<p key={k}>{inline(line, k)}</p>); i++; continue; }
     out.push(<p key={k}>{para.flatMap((l, j) => j ? [<br key={`${k}-br${j}`} />, ...inline(l, `${k}-${j}`)] : inline(l, `${k}-${j}`))}</p>);
   }
