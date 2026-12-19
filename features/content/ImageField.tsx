@@ -78,9 +78,9 @@ export function usePdfUpload(maxBytes = maxPdfBytes) {
 }
 
 /** Image picker: upload or paste an https URL, preview it and require alt text. Emits null when cleared. */
-export default function ImageField({ label, value, onChange, purpose, errors, prefix, hint, maxBytes }: {
+export default function ImageField({ label, value, onChange, purpose, errors, prefix, hint, maxBytes, aspect = 'video' }: {
   label: string; value: ImageRef | null; onChange: (value: ImageRef | null) => void; purpose: Purpose;
-  errors: Partial<Record<string, string>>; prefix: string; hint?: string; maxBytes?: number;
+  errors: Partial<Record<string, string>>; prefix: string; hint?: string; maxBytes?: number; aspect?: 'video' | 'square';
 }) {
   const upload = useImageUpload(purpose, maxBytes);
   const picker = useRef<HTMLInputElement>(null);
@@ -105,9 +105,9 @@ export default function ImageField({ label, value, onChange, purpose, errors, pr
   return <fieldset className="min-w-0 space-y-3 border border-line bg-surface-2 p-4">
     <legend className="px-1 text-sm font-medium">{label}</legend>
     <div className="grid gap-4 sm:grid-cols-[160px_minmax(0,1fr)]">
-      <div className="grid aspect-video place-items-center overflow-hidden border border-dashed border-line-strong bg-surface"
+      <div className={`grid ${aspect === 'square' ? 'aspect-square' : 'aspect-video'} place-items-center overflow-hidden border border-dashed border-line-strong bg-surface`}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void pick(f); }}>
-        {value?.url ? <img src={value.url} alt={value.alt} className="size-full object-contain" /> : <span className="p-2 text-center font-mono text-[11px] text-subtle">Drop image</span>}
+        {value?.url ? <img src={value.url} alt={value.alt} className="max-h-full max-w-full object-contain" /> : <span className="p-2 text-center font-mono text-[11px] text-subtle">Drop image</span>}
       </div>
       <div className="min-w-0 space-y-3">
         <Input label="Image URL" type="url" placeholder="https://" value={value?.url ?? ''} error={errors[`${prefix}.url`]}

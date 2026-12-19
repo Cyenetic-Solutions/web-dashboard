@@ -15,7 +15,7 @@ export default function TeamForm({ value, onChange, errors }: FormProps<'team'>)
       <Input label="Sort order" type="number" min={0} value={value.sort_order} onChange={(e) => set({ sort_order: Math.max(0, Math.round(Number(e.target.value) || 0)) })} error={errors.sort_order}
         hint="Lower numbers appear first. You can also reorder from the list." />
     </div>
-    <ImageField label="Photo" purpose="team-photo" prefix="photo" errors={{ 'photo.url': errors.image_url, 'photo.alt': errors.image_alt }} value={photo} maxBytes={2 * 1024 * 1024}
+    <ImageField label="Photo" purpose="team-photo" prefix="photo" aspect="square" errors={{ 'photo.url': errors.image_url, 'photo.alt': errors.image_alt }} value={photo} maxBytes={2 * 1024 * 1024}
       hint="Square JPG, PNG or WebP, up to 2 MB, at least 400×400." onChange={(next) => set({ image_url: next?.url ?? null, image_alt: next?.alt ?? '' })} />
     <Textarea label="Bio" required rows={6} maxLength={1200} value={value.bio} onChange={(e) => set({ bio: e.target.value })} error={errors.bio} />
     <Input label="LinkedIn URL" type="url" placeholder="https://www.linkedin.com/in/…" value={value.linkedin_url ?? ''} onChange={(e) => set({ linkedin_url: nullable(e.target.value) })} error={errors.linkedin_url} />
