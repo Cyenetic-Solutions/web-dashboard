@@ -3,6 +3,7 @@ import { partnershipPageJson } from './partnership-page.schema';
 import { siteCopyJson } from './site-copy.schema';
 import { industryDoc, cveDoc, complianceDoc, strategicDoc } from './content.solutions.schema';
 const text = z.string().trim().min(1).max(10000);
+const markdownText = z.string().trim().min(1).max(100000);
 const short = (max: number) => z.string().trim().min(1, 'Required').max(max);
 const optional = (max: number) => z.string().trim().max(max);
 const https = z.url().startsWith('https://', 'Use an https:// URL');
@@ -61,7 +62,7 @@ const service = offering.extend({ standards: z.array(text).max(30), subDomains: 
 const post = z.object({
   title: short(160), summary: short(500), cover_image: image,
   publish_date: z.iso.date('Use a valid date').nullable().default(null),
-  content_markdown: text, category: short(60), tags: list(tag, 10).refine(uniqueTags, 'Tags must be unique'),
+  content_markdown: markdownText, category: short(60), tags: list(tag, 10).refine(uniqueTags, 'Tags must be unique'),
   author: optional(120).default(''), is_featured: z.boolean(),
   seo_title: optional(70).default(''), seo_description: optional(160).default(''),
   file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), video_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''),
@@ -141,15 +142,15 @@ const caseStudyFields = z.object({
   company_address: optional(200).default(''), company_size: z.enum(companySizes).nullable().default(null),
   test_types: list(short(60), 12),
   sub_services: list(short(100), 50),
-  requirement_markdown: optional(10000).default(''),
+  requirement_markdown: optional(100000).default(''),
   requirement_points: z.preprocess(
     (value) => (typeof value === 'number' ? Array.from({ length: value }, (_, i) => `Point ${i + 1}`) : value),
     list(short(300), 10),
   ),
   engagement_items: list(engagementItemSchema, 10),
-  solution_markdown: optional(10000).default(''),
+  solution_markdown: optional(100000).default(''),
   tracks: list(trackSchema, 10).default([]),
-  clean_scans_markdown: optional(10000).default(''),
+  clean_scans_markdown: optional(100000).default(''),
   scan_comparisons: list(scanComparisonSchema, 10).default([]),
   findings_summary: optional(5000).default(''),
   key_findings: list(keyFindingSchema, 20).default([]),
@@ -157,7 +158,7 @@ const caseStudyFields = z.object({
   severity_distribution: severityDistributionSchema.default({
     critical: 0, high: 0, medium: 0, low: 0, informative: 0,
   }),
-  result_markdown: optional(10000).default(''),
+  result_markdown: optional(100000).default(''),
   remediations: list(remediationBenefitSchema, 10).default([]),
   business_outcomes: optional(5000).default(''),
   testimonials: list(testimonialSchema, 4),
