@@ -83,8 +83,9 @@ function blocks(source: string): ReactNode[] {
       continue;
     }
     if (/^\s*\d+[.)]\s+/.test(line)) {
+      const startNum = Number(/^\s*(\d+)[.)]\s+/.exec(line)?.[1] ?? 1);
       const items = take((l) => /^\s*\d+[.)]\s+/.test(l)).map((l) => l.replace(/^\s*\d+[.)]\s+/, ''));
-      out.push(<ol key={k} className="list-decimal space-y-1 pl-6">{items.map((item, j) => <li key={j}>{inline(item, `${k}-${j}`)}</li>)}</ol>);
+      out.push(<ol key={k} start={startNum !== 1 ? startNum : undefined} className="list-decimal space-y-1 pl-6">{items.map((item, j) => <li key={j}>{inline(item, `${k}-${j}`)}</li>)}</ol>);
       continue;
     }
     if (isTableStart(lines, i)) {
