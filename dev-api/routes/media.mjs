@@ -162,8 +162,11 @@ export function mediaRoutes(router, { store, storage }) {
   const serve = (bucket) => async (ctx) => {
     const found = await storage.read(bucket, `${ctx.params.purpose}/${ctx.params.name}`, ctx.url.searchParams);
     if (!found) throw notFound('File not found');
+    const csp = bucket === 'PUBLIC' && found.type === 'application/pdf'
+      ? "default-src 'self' 'unsafe-inline'; object-src 'self'; frame-ancestors *"
+      : "default-src 'none'; sandbox";
     return ctx.file(found.body, { 'Content-Type': found.type, 'Content-Length': String(found.body.length), 'X-Content-Type-Options': 'nosniff',
-      'Cross-Origin-Resource-Policy': 'cross-origin', 'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Cross-Origin-Resource-Policy': 'cross-origin', 'Content-Security-Policy': csp,
       'Cache-Control': bucket === 'PUBLIC' ? 'public, max-age=300' : 'private, no-store' });
   };
   router.get('/files/public/:purpose/:name', serve('PUBLIC'));
