@@ -24,17 +24,21 @@ const tools: readonly (Edit & { label: string; icon: string; key?: string })[] =
 
 /** Result of an image upload: the public URL and the alt text to embed. */
 export interface UploadedImage { url: string; alt: string }
+/** Result of a document upload: the public URL and the display title to embed. */
+export interface UploadedDocument { url: string; title: string }
 
 /**
  * Markdown writing surface with a formatting toolbar, keyboard shortcuts (Ctrl/⌘ B, I, K), table insert & Word paste,
- * image insert by upload, paste or drop, Write/Preview modes and word count. Stores plain Markdown.
+ * image & PDF document insert by upload, paste or drop, Write/Preview modes and word count. Stores plain Markdown.
  */
-export default function MarkdownEditor({ label, value, onChange, error, hint, required, rows = 18, onImage }: {
+export default function MarkdownEditor({ label, value, onChange, error, hint, required, rows = 18, onImage, onDocument }: {
   label: string; value: string; onChange: (value: string) => void; error?: string; hint?: string; required?: boolean; rows?: number;
   onImage?: (file: File) => Promise<UploadedImage>;
+  onDocument?: (file: File) => Promise<UploadedDocument>;
 }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const docPicker = useRef<HTMLInputElement>(null);
   const history = useRef<{ stack: Snapshot[]; index: number; lastOp: EditOp }>({
     stack: [{ value, start: 0, end: 0 }],
     index: 0,
@@ -42,7 +46,7 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
   });
   const [histFlags, setHistFlags] = useState({ undo: false, redo: false });
   const [mode, setMode] = useState<'write' | 'preview'>('write');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'image' | 'document' | null>(null);
   const [problem, setProblem] = useState('');
   const [color, setColor] = useState('#FF5C00');
   const words = value.trim().split(/\s+/).filter(Boolean).length;
@@ -126,10 +130,17 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
   }
   async function upload(file: File) {
     if (!onImage) return;
-    setProblem(''); setBusy(true);
+    setProblem(''); setBusy('image');
     try { const image = await onImage(file); insert(`![${image.alt.replace(/[[\]]/g, '')}](${image.url})`); }
     catch (err) { setProblem(err instanceof Error ? err.message : 'Image upload failed'); }
-    finally { setBusy(false); if (picker.current) picker.current.value = ''; }
+    finally { setBusy(null); if (picker.current) picker.current.value = ''; }
+  }
+  async function uploadDocument(file: File) {
+    if (!onDocument) return;
+    setProblem(''); setBusy('document');
+    try { const doc = await onDocument(file); insert(`[doc:${doc.title.replace(/[[\]]/g, '')}](${doc.url})`); }
+    catch (err) { setProblem(err instanceof Error ? err.message : 'Document upload failed'); }
+    finally { setBusy(null); if (docPicker.current) docPicker.current.value = ''; }
   }
   function key(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (!(event.metaKey || event.ctrlKey)) return;
@@ -140,17 +151,25 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
     if (tool) { event.preventDefault(); apply(tool); }
   }
   const imageFrom = (files: FileList | null) => Array.from(files ?? []).find((f) => f.type.startsWith('image/'));
+  const pdfFrom = (files: FileList | null) => Array.from(files ?? []).find((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
   function paste(event: ClipboardEvent<HTMLTextAreaElement>) {
     const table = clipboardTableToMarkdown(event.clipboardData.getData('text/html'), event.clipboardData.getData('text/plain'));
     if (table) { event.preventDefault(); insert(table); return; }
     const file = imageFrom(event.clipboardData.files);
-    if (file && onImage) { event.preventDefault(); void upload(file); }
+    if (file && onImage) { event.preventDefault(); void upload(file); return; }
+    const pdf = pdfFrom(event.clipboardData.files);
+    if (pdf && onDocument) { event.preventDefault(); void uploadDocument(pdf); }
   }
-  function drop(event: DragEvent<HTMLTextAreaElement>) { const file = imageFrom(event.dataTransfer.files); if (file && onImage) { event.preventDefault(); void upload(file); } }
+  function drop(event: DragEvent<HTMLTextAreaElement>) {
+    const file = imageFrom(event.dataTransfer.files);
+    if (file && onImage) { event.preventDefault(); void upload(file); return; }
+    const pdf = pdfFrom(event.dataTransfer.files);
+    if (pdf && onDocument) { event.preventDefault(); void uploadDocument(pdf); }
+  }
 
   const tab = (value: 'write' | 'preview', text: string) => <button type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)}
     className="min-h-9 px-3 font-mono text-[11px] uppercase tracking-wider text-muted aria-selected:bg-accent aria-selected:text-cye-black">{text}</button>;
-  const status = `${words} words · about ${Math.max(1, Math.round(words / 200))} min read${busy ? ' · uploading image…' : ''}`;
+  const status = `${words} words · about ${Math.max(1, Math.round(words / 200))} min read${busy ? ` · uploading ${busy}…` : ''}`;
   return <Field label={label} required={required} error={error ?? (problem || undefined)} hint={<span className="font-mono">{hint ? `${hint} · ` : ''}{status}</span>}>{(id, d) => <div className="border border-line focus-within:border-accent">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 p-1">
       <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap gap-0.5">
@@ -170,9 +189,12 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
         </div>
         <button type="button" aria-label="Insert table" title="Insert table (or paste from Word)" disabled={mode === 'preview'}
           onClick={() => insert(TABLE_TEMPLATE)} className="grid min-h-9 place-items-center px-2 font-mono text-xs hover:bg-surface-3 hover:text-accent-strong disabled:opacity-40">⊞ Table</button>
-        {onImage && <button type="button" aria-label="Insert image" title="Insert image (or paste / drop one)" disabled={mode === 'preview' || busy}
+        {onImage && <button type="button" aria-label="Insert image" title="Insert image (or paste / drop one)" disabled={mode === 'preview' || busy !== null}
           onClick={() => picker.current?.click()} className="grid min-h-9 place-items-center px-2 font-mono text-xs hover:bg-surface-3 hover:text-accent-strong disabled:opacity-40">▣ Image</button>}
         {onImage && <input ref={picker} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = imageFrom(e.target.files); if (f) void upload(f); }} />}
+        {onDocument && <button type="button" aria-label="Insert document" title="Insert PDF document (or paste / drop one)" disabled={mode === 'preview' || busy !== null}
+          onClick={() => docPicker.current?.click()} className="grid min-h-9 place-items-center px-2 font-mono text-xs hover:bg-surface-3 hover:text-accent-strong disabled:opacity-40">▤ PDF</button>}
+        {onDocument && <input ref={docPicker} type="file" hidden accept="application/pdf,.pdf" onChange={(e) => { const f = pdfFrom(e.target.files); if (f) void uploadDocument(f); }} />}
       </div>
       <div role="tablist" aria-label={`${label} mode`} className="flex border border-line-strong">{tab('write', 'Write')}{tab('preview', 'Preview')}</div>
     </div>

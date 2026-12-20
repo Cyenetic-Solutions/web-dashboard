@@ -30,6 +30,19 @@ function inline(source: string, key: string): ReactNode[] {
 }
 
 const figure = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/;
+
+function parseDocumentEmbed(line: string): { title: string; src: string } | null {
+  const match = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(line.trim());
+  if (!match) return null;
+  const rawLabel = match[1].trim();
+  const href = safeHref(match[2]);
+  if (!href || /^(mailto:|#)/i.test(href)) return null;
+  const hasDocPrefix = /^doc:/i.test(rawLabel);
+  const isPdfUrl = /\.pdf(?:[?#].*)?$/i.test(href);
+  if (!hasDocPrefix && !isPdfUrl) return null;
+  const title = (hasDocPrefix ? rawLabel.slice(4).trim() : rawLabel) || 'Document';
+  return { title, src: href };
+}
 const headings = ['h1', 'h2', 'h3', 'h4'] as const;
 const headingClass = ['font-sans text-2xl font-bold tracking-tight', 'font-sans text-xl font-semibold tracking-tight', 'text-lg font-semibold', 'text-base font-semibold'];
 const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' } as const;
@@ -123,7 +136,32 @@ function blocks(source: string): ReactNode[] {
         {fig[3] && <figcaption className="text-center text-xs text-muted">{fig[3]}</figcaption>}</figure>);
       i++; continue;
     }
-    const para = take((l, idx) => !!l.trim() && !/^(#{1,4}\s|```|>|\s*[-*+]\s|\s*\d+[.)]\s|-{3,}\s*$)/.test(l) && !isTableStart(lines, idx));
+    const doc = parseDocumentEmbed(line);
+    if (doc) {
+      out.push(
+        <div key={k} className="my-4 overflow-hidden border border-line bg-surface-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="border border-accent/50 bg-accent/10 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                PDF
+              </span>
+              <span className="truncate text-sm font-medium">{doc.title}</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-3 font-mono text-xs">
+              <a href={doc.src} target="_blank" rel="noopener noreferrer" className="text-accent-strong hover:underline">
+                Open ↗
+              </a>
+              <a href={doc.src} download className="text-muted hover:text-ink hover:underline">
+                Download
+              </a>
+            </div>
+          </div>
+          <iframe src={doc.src} title={doc.title} loading="lazy" className="h-[75vh] min-h-[540px] w-full border-0 bg-white" />
+        </div>,
+      );
+      i++; continue;
+    }
+    const para = take((l, idx) => !!l.trim() && !/^(#{1,4}\s|```|>|\s*[-*+]\s|\s*\d+[.)]\s|-{3,}\s*$)/.test(l) && !isTableStart(lines, idx) && !parseDocumentEmbed(l));
     if (!para.length) { out.push(<p key={k}>{inline(line, k)}</p>); i++; continue; }
     out.push(<p key={k}>{para.flatMap((l, j) => j ? [<br key={`${k}-br${j}`} />, ...inline(l, `${k}-${j}`)] : inline(l, `${k}-${j}`))}</p>);
   }

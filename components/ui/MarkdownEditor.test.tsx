@@ -141,3 +141,37 @@ it('supports undo and redo across typing, deleting, formatting, color and table 
   fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
   expect(box.value).toContain('| Column 1 | Column 2 | Column 3 |');
 });
+
+it('uploads a dropped PDF document and renders a full-page iframe preview', async () => {
+  function DocHarness() {
+    const [value, setValue] = useState('Read below:\n\nSee [inline](https://example.com/inline.pdf) for more.');
+    return (
+      <MarkdownEditor
+        label="Description"
+        value={value}
+        onChange={setValue}
+        onDocument={async (file) => ({
+          url: `https://cdn.example.com/media/${file.name}`,
+          title: 'Security Advisory',
+        })}
+      />
+    );
+  }
+
+  render(<DocHarness />);
+  const box = screen.getByRole('textbox', { name: /Description/i }) as HTMLTextAreaElement;
+  box.setSelectionRange(11, 11);
+
+  const pdfFile = new File(['%PDF-1.4'], 'advisory.pdf', { type: 'application/pdf' });
+  fireEvent.drop(box, {
+    dataTransfer: { files: [pdfFile] },
+  });
+
+  await screen.findByDisplayValue(/\[doc:Security Advisory\]\(https:\/\/cdn\.example\.com\/media\/advisory\.pdf\)/);
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
+  const frame = screen.getByTitle('Security Advisory') as HTMLIFrameElement;
+  expect(frame.tagName).toBe('IFRAME');
+  expect(frame.src).toBe('https://cdn.example.com/media/advisory.pdf');
+  expect(screen.getByRole('link', { name: 'inline' })).toBeInTheDocument();
+});

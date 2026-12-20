@@ -1,7 +1,7 @@
 import { Input, Switch, Textarea } from '@/components/ui/Field';
 import { TagInput } from '@/components/ui/Inputs';
 import MarkdownEditor from '@/components/ui/MarkdownEditor';
-import ImageField, { useImageUpload } from '../ImageField';
+import ImageField, { useImageUpload, usePdfUpload } from '../ImageField';
 import PdfAttachmentField from './PdfAttachmentField';
 import type { FormProps } from './types';
 
@@ -11,6 +11,12 @@ const categories = ['Research', 'Advisory', 'Writeup', 'Guide', 'News', 'Case no
 export default function PostForm({ value, onChange, errors, showSchedule = false, showPdf = false }: FormProps<'posts'> & { showSchedule?: boolean; showPdf?: boolean }) {
   const set = (patch: Partial<typeof value>) => onChange({ ...value, ...patch });
   const inlineImage = useImageUpload('blog-cover');
+  const uploadPdf = usePdfUpload();
+  const inlineDocument = async (file: File) => {
+    const url = await uploadPdf(file);
+    const title = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Document';
+    return { url, title };
+  };
   return <div className="space-y-6">
     <Input label="Title" required maxLength={160} value={value.title} onChange={(e) => set({ title: e.target.value })} error={errors.title} className="text-lg" />
     <Textarea label="Subtitle" required rows={2} maxLength={500} value={value.summary} onChange={(e) => set({ summary: e.target.value })} error={errors.summary}
@@ -18,7 +24,7 @@ export default function PostForm({ value, onChange, errors, showSchedule = false
     <ImageField label="Cover image" purpose="blog-cover" prefix="cover_image" errors={errors} value={value.cover_image} onChange={(cover_image) => set({ cover_image })}
       hint="JPG, PNG or WebP, up to 5 MB. 1200×630 or larger works best." />
     <MarkdownEditor label="Description" required rows={20} value={value.content_markdown} onChange={(content_markdown) => set({ content_markdown })}
-      error={errors.content_markdown} onImage={inlineImage} hint="Markdown. Paste or drop images to add them inline" />
+      error={errors.content_markdown} onImage={inlineImage} onDocument={inlineDocument} hint="Markdown. Paste or drop images or PDFs to add them inline" />
     <div className="grid gap-5 sm:grid-cols-2">
       <Input label="Category" required list="post-categories" maxLength={60} value={value.category} onChange={(e) => set({ category: e.target.value })} error={errors.category}
         hint="Pick one or type a new category." />

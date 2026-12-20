@@ -11,7 +11,7 @@ const MB = 1024 * 1024;
 const image = { types: ['image/jpeg', 'image/png', 'image/webp'], max: 5 * MB, bucket: 'PUBLIC' };
 const purposes = {
   'blog-cover': image, 'case-cover': image, 'client-logo': image, 'team-photo': image, avatar: image,
-  'report-pdf': { types: ['application/pdf'], max: 50 * MB, bucket: 'PRIVATE' },
+  'report-pdf': { types: ['application/pdf'], max: 50 * MB, bucket: 'PUBLIC' },
   'finding-video': { types: ['video/mp4', 'video/webm'], max: 100 * MB, bucket: 'PRIVATE' },
   'finding-evidence': { types: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], max: 20 * MB, bucket: 'PRIVATE' },
 };
