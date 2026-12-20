@@ -138,6 +138,9 @@ function blocks(source: string): ReactNode[] {
     }
     const doc = parseDocumentEmbed(line);
     if (doc) {
+      const embedSrc = doc.src.includes('#')
+        ? `${doc.src}&toolbar=0&navpanes=0&view=FitH`
+        : `${doc.src}#toolbar=0&navpanes=0&view=FitH`;
       out.push(
         <div key={k} className="my-4 overflow-hidden border border-line bg-surface-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5">
@@ -151,12 +154,9 @@ function blocks(source: string): ReactNode[] {
               <a href={doc.src} target="_blank" rel="noopener noreferrer" className="text-accent-strong hover:underline">
                 Open ↗
               </a>
-              <a href={doc.src} download className="text-muted hover:text-ink hover:underline">
-                Download
-              </a>
             </div>
           </div>
-          <iframe src={doc.src} title={doc.title} loading="lazy" className="h-[75vh] min-h-[540px] w-full border-0 bg-white" />
+          <iframe src={embedSrc} title={doc.title} loading="lazy" className="h-[75vh] min-h-[540px] w-full border-0 bg-white" />
         </div>,
       );
       i++; continue;

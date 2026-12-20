@@ -172,6 +172,6 @@ it('uploads a dropped PDF document and renders a full-page iframe preview', asyn
   fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
   const frame = screen.getByTitle('Security Advisory') as HTMLIFrameElement;
   expect(frame.tagName).toBe('IFRAME');
-  expect(frame.src).toBe('https://cdn.example.com/media/advisory.pdf');
+  expect(frame.src).toBe('https://cdn.example.com/media/advisory.pdf#toolbar=0&navpanes=0&view=FitH');
   expect(screen.getByRole('link', { name: 'inline' })).toBeInTheDocument();
 });
