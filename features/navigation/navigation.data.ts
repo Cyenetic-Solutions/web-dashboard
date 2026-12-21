@@ -43,6 +43,7 @@ export const navigation: NavGroup[] = [
   { group: 'Governance', collapsible: true, items: [
     { href: '/governance/users', title: 'Users & roles', permission: 'users:manage', keywords: 'rbac invite' },
     { href: '/governance/audit-log', title: 'Audit log', permission: 'audit:read', keywords: 'trail integrity' },
+    { href: '/governance/pgp', title: 'PGP keypair', permission: 'users:manage', keywords: 'pgp keypair encryption public key' },
   ] },
 ];
 /** Routes rendered without the authenticated shell. */
