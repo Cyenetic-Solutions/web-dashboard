@@ -44,9 +44,17 @@ export default function PgpKeyFeature() {
 
   useEffect(() => {
     const c = new AbortController();
-    void load(c.signal);
+    void (async () => {
+      try {
+        const data = await call((token) => getPgpKey(token, c.signal));
+        setError('');
+        setRecord(data);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') setError(err instanceof Error ? err.message : 'Failed to load PGP key');
+      }
+    })();
     return () => c.abort();
-  }, [load]);
+  }, [call]);
 
   async function handleGenerate(event: FormEvent) {
     event.preventDefault();

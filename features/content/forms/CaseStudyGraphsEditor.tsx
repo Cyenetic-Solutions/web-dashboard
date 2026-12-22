@@ -1,6 +1,5 @@
 "use client";
 import Button from '@/components/ui/Button';
-import { Input } from '@/components/ui/Field';
 import type { PartProps } from './CaseStudyLists';
 
 export interface SeverityLevel {

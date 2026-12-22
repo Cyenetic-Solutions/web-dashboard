@@ -54,7 +54,7 @@ function describeErrorReason(error: unknown): { reason: string; detail?: string 
 }
 
 /** Error panel; distinguishes a backend module that is not available or an expired JWT session from a failed request. */
-export function ErrorState({ error, onRetry: _onRetry, module }: { error: unknown; onRetry?: () => void; module?: string }) {
+export function ErrorState({ error, module }: { error: unknown; onRetry?: () => void; module?: string }) {
   if (error instanceof ApiError && error.unavailable && module) return <div className="border border-line bg-surface p-6">
     <p className="cye-label text-warning">API module not connected</p>
     <h2 className="mt-2 font-semibold">{module} is not served by the connected backend yet</h2>
