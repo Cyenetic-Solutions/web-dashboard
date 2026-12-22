@@ -82,10 +82,10 @@ function TitleCell({ r }: { r: ContentRecord }) {
       </span>
     ) : hasImage && <span className={`grid shrink-0 place-items-center overflow-hidden border border-line bg-surface-2 ${r.kind === 'team' ? 'size-10' : 'h-10 w-16'}`}>
       {image ? <img src={image.url} alt={image.alt} className="size-full object-cover" /> : <span aria-hidden="true" className="font-mono text-[10px] text-subtle">—</span>}</span>}
-    <span className="min-w-0 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl">
+    <span className="min-w-0 max-w-[15rem] md:max-w-[18rem] lg:max-w-[21rem] xl:max-w-[26rem]">
       <span className="block font-medium line-clamp-2">{r.data.title}{isFeatured && <span className="ml-2 text-accent" aria-label="Featured">★</span>}</span>
-      <span className="flex items-center gap-2 truncate text-xs text-muted">
-        <span>{subtitle(r)}</span>
+      <span className="flex min-w-0 items-center gap-2 text-xs text-muted">
+        <span className="truncate">{subtitle(r)}</span>
         {r.kind === 'reports' && r.data.file_url && (
           <a
             href={r.data.file_url}
