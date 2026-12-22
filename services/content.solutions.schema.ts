@@ -20,7 +20,7 @@ export const cveDoc = z.object({
   severity: z.enum(['Critical', 'High', 'Medium', 'Low']),
   cvss_score: short(20),
   affected_system: short(200),
-  disclosure_date: z.iso.date(),
+  disclosure_date: z.iso.date().optional(),
   nvd_url: https,
   cve_org_url: https,
   sort_order: z.number().int().nonnegative().default(0),

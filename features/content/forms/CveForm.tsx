@@ -13,25 +13,15 @@ export default function CveForm({ value, onChange, errors }: FormProps<'cves'>) 
   const set = (patch: Partial<typeof value>) => onChange({ ...value, ...patch });
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          label="CVE ID"
-          required
-          maxLength={40}
-          value={value.cve_id}
-          onChange={(e) => set({ cve_id: e.target.value })}
-          error={errors.cve_id}
-          placeholder="CVE-2026-0001"
-        />
-        <Input
-          label="Disclosure date"
-          type="date"
-          required
-          value={value.disclosure_date}
-          onChange={(e) => set({ disclosure_date: e.target.value })}
-          error={errors.disclosure_date}
-        />
-      </div>
+      <Input
+        label="CVE ID"
+        required
+        maxLength={40}
+        value={value.cve_id}
+        onChange={(e) => set({ cve_id: e.target.value })}
+        error={errors.cve_id}
+        placeholder="CVE-2026-0001"
+      />
       <Input
         label="Vulnerability title"
         required
