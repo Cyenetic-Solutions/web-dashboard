@@ -12,6 +12,7 @@ export default function TeamForm({ value, onChange, errors }: FormProps<'team'>)
     <div className="grid gap-5 sm:grid-cols-2">
       <Input label="Full name" required maxLength={120} value={value.title} onChange={(e) => set({ title: e.target.value })} error={errors.title} />
       <Input label="Post" required maxLength={120} value={value.designation} onChange={(e) => set({ designation: e.target.value })} error={errors.designation} hint="e.g. Lead Penetration Tester" />
+      <Input label="Address" maxLength={200} value={value.address ?? ''} onChange={(e) => set({ address: e.target.value })} error={errors.address} hint="e.g. Dhaka, Bangladesh" />
       <Input label="Sort order" type="number" min={0} value={value.sort_order} onChange={(e) => set({ sort_order: Math.max(0, Math.round(Number(e.target.value) || 0)) })} error={errors.sort_order}
         hint="Lower numbers appear first. You can also reorder from the list." />
     </div>

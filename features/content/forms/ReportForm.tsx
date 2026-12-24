@@ -1,4 +1,4 @@
-import { Input, Switch, Textarea } from '@/components/ui/Field';
+import { Input, Select, Switch, Textarea } from '@/components/ui/Field';
 import ImageField from '../ImageField';
 import PdfAttachmentField from './PdfAttachmentField';
 import type { FormProps } from './types';
@@ -44,6 +44,17 @@ export default function ReportForm({ value, onChange, errors }: FormProps<'repor
       />
 
       <div className="grid gap-5 sm:grid-cols-2">
+        <Select
+          label="Section"
+          value={value.report_type ?? 'sample-audit-report'}
+          onChange={(e) => onChange({ ...value, report_type: e.target.value as typeof value.report_type })}
+          error={errors.report_type}
+          options={[
+            { value: 'sample-audit-report', label: 'Sample audit reports' },
+            { value: 'company-insight', label: 'Company insights' },
+          ]}
+          hint="Choose which section on /reports-insights this item appears under."
+        />
         <div>
           <Input
             label="Category"
@@ -60,14 +71,15 @@ export default function ReportForm({ value, onChange, errors }: FormProps<'repor
             ))}
           </datalist>
         </div>
-        <div className="flex items-center border border-line bg-surface-2 px-3 py-2">
-          <Switch
-            label="Email-gated download"
-            hint="Require visitors to submit a work email before downloading."
-            checked={value.is_gated}
-            onChange={(is_gated) => onChange({ ...value, is_gated })}
-          />
-        </div>
+      </div>
+
+      <div className="flex items-center border border-line bg-surface-2 px-3 py-2">
+        <Switch
+          label="Email-gated download"
+          hint="Require visitors to submit a work email before downloading."
+          checked={value.is_gated}
+          onChange={(is_gated) => onChange({ ...value, is_gated })}
+        />
       </div>
 
       <Textarea

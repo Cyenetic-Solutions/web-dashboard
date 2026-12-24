@@ -7,7 +7,7 @@ import Section from './Section';
 /** Person quotes (up to four) and review links (up to four). */
 export default function CaseStudyPeople({ value, set, errors }: PartProps) {
   return <>
-    <Section id="cs-people" n={5} title="Person quotes">
+    <Section id="cs-people" n={10} title="10. Client Endorsement">
       <Repeater legend="People" items={value.testimonials} onChange={(testimonials) => set({ testimonials })} max={4} hint="3–4 people work best."
         create={() => ({ quote: '', name: '', designation: '', company: '', photo: null })} addLabel="Add person" error={errors.testimonials}
         itemLabel={(p, i) => p.name || `Person ${i + 1}`}
@@ -23,7 +23,7 @@ export default function CaseStudyPeople({ value, set, errors }: PartProps) {
             maxBytes={2 * 1024 * 1024} hint="Square JPG, PNG or WebP, up to 2 MB." />
         </div>} />
     </Section>
-    <Section id="cs-reviews" n={6} title="Reviews">
+    <Section id="cs-reviews" n={11} title="11. Reviews">
       <Repeater legend="Review links" items={value.reviews} onChange={(reviews) => set({ reviews })} max={4} hint="Links to public reviews, e.g. Clutch or G2."
         create={() => ({ name: '', url: '' })} addLabel="Add review" error={errors.reviews} itemLabel={(r, i) => r.name || `Review ${i + 1}`}
         render={(r, update, i) => <div className="grid gap-4 sm:grid-cols-2">

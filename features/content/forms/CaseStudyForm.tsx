@@ -1,5 +1,5 @@
 import { Input, Select, Textarea } from '@/components/ui/Field';
-import { Segmented, TagInput } from '@/components/ui/Inputs';
+import { Segmented } from '@/components/ui/Inputs';
 import MarkdownEditor from '@/components/ui/MarkdownEditor';
 import { companySizes } from '@/services/content.schema';
 import ImageField from '../ImageField';
@@ -22,12 +22,15 @@ const sections = [
   ['cs-scope', 'Scope of Engagement'],
   ['cs-solution', 'The Solution'],
   ['cs-clean-scans', 'Automated Scans'],
-  ['cs-findings', 'Key Findings'],
   ['cs-graphs', 'Metrics & Graphs'],
+  ['cs-findings', 'Key Findings'],
+  ['cs-impact', 'Impact'],
   ['cs-result', 'Result & Remediation'],
+  ['cs-people', 'Client Endorsement'],
+  ['cs-reviews', 'Reviews'],
 ] as const;
 
-/** Case study editor structured around the 7 core executive report headings. */
+/** Case study editor structured to match the frontend editorial report sequence. */
 export default function CaseStudyForm({ value, onChange, errors }: FormProps<'case-studies'>) {
   const set = (patch: Partial<typeof value>) => onChange({ ...value, ...patch });
   return <div className="space-y-8">
@@ -62,17 +65,14 @@ export default function CaseStudyForm({ value, onChange, errors }: FormProps<'ca
     <Section id="cs-challenge" n={2} title="2. The Challenge">
       <MarkdownEditor label="Company requirement" required rows={8} value={value.requirement_markdown} onChange={(requirement_markdown) => set({ requirement_markdown })}
         error={errors.requirement_markdown} hint="The challenge context and compliance requirements." />
+      <CaseStudyEngagement value={value} set={set} errors={errors} />
       <CaseStudyRequirements value={value} set={set} errors={errors} />
     </Section>
 
     {/* 3. Scope of the Engagement */}
     <Section id="cs-scope" n={3} title="3. Scope of the Engagement">
-      <div>
-        <TagInput label="Test type" max={12} value={value.test_types} onChange={(test_types) => set({ test_types })}
-          hint="e.g. AWS Organizations, Amazon EKS, Lambda, S3 Vaults, API Gateway. Press Enter to add." />
-        {errors.test_types && <p className="mt-1 text-xs text-danger">{errors.test_types}</p>}
-      </div>
-      <CaseStudyEngagement value={value} set={set} errors={errors} />
+      <MarkdownEditor label="Scope description" rows={6} value={value.scope_markdown || value.test_types.join(', ')} onChange={(scope_markdown) => set({ scope_markdown, test_types: [] })}
+        error={errors.scope_markdown} hint="e.g. Web App Pentest, Android Security Assessment, API Penetration Testing — describe the attack surface, environments, and testing boundaries." />
     </Section>
 
     {/* 4. The Solution */}
@@ -89,26 +89,32 @@ export default function CaseStudyForm({ value, onChange, errors }: FormProps<'ca
       <CaseStudyScanComparisons value={value} set={set} errors={errors} />
     </Section>
 
-    {/* 6. Key Findings */}
-    <Section id="cs-findings" n={6} title="6. Key Findings">
+    {/* 6. Findings by Severity & Category */}
+    <Section id="cs-graphs" n={6} title="6. Findings by Severity & Category">
+      <CaseStudyGraphsEditor value={value} set={set} errors={errors} />
+    </Section>
+
+    {/* 7. Key Findings */}
+    <Section id="cs-findings" n={7} title="7. Key Findings">
       <Textarea label="Findings summary" rows={3} maxLength={2000} value={value.findings_summary ?? ''} onChange={(e) => set({ findings_summary: e.target.value })}
         error={errors.findings_summary} hint="Summary of total vulnerabilities discovered and triage." />
       <CaseStudyKeyFindings value={value} set={set} errors={errors} />
     </Section>
 
-    {/* 7. Vulnerability Metrics & Graphs */}
-    <Section id="cs-graphs" n={7} title="7. Vulnerability Metrics & Graphs">
-      <CaseStudyGraphsEditor value={value} set={set} errors={errors} />
+    {/* 8. Impact of the Tri Team Pentesting */}
+    <Section id="cs-impact" n={8} title="8. Impact of the Tri Team Pentesting">
+      <Textarea label="Business & compliance outcome" rows={3} maxLength={2000} value={value.business_outcomes ?? ''} onChange={(e) => set({ business_outcomes: e.target.value })}
+        error={errors.business_outcomes} hint="e.g. SOC 2 / ISO 27001 zero non-conformities, enterprise banking deals closed." />
     </Section>
 
-    {/* 8. The Result and Remediation */}
-    <Section id="cs-result" n={8} title="8. The Result and Remediation">
+    {/* 9. The Result & Remediation */}
+    <Section id="cs-result" n={9} title="9. The Result & Remediation">
       <MarkdownEditor label="Remediation summary & patch details" rows={6} value={value.result_markdown ?? ''} onChange={(result_markdown) => set({ result_markdown })}
         error={errors.result_markdown} hint="Describe the 14-day remediation turnaround, Terraform diffs, and verification retest." />
       <CaseStudyRemediations value={value} set={set} errors={errors} />
-      <Textarea label="Business & compliance outcome" rows={3} maxLength={2000} value={value.business_outcomes ?? ''} onChange={(e) => set({ business_outcomes: e.target.value })}
-        error={errors.business_outcomes} hint="e.g. SOC 2 / ISO 27001 zero non-conformities, enterprise banking deals closed." />
-      <CaseStudyPeople value={value} set={set} errors={errors} />
     </Section>
+
+    {/* 10. Client Endorsement & 11. Reviews */}
+    <CaseStudyPeople value={value} set={set} errors={errors} />
   </div>;
 }

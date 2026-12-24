@@ -11,6 +11,7 @@ import IndustryForm from './forms/IndustryForm';
 import CveForm from './forms/CveForm';
 import ComplianceForm from './forms/ComplianceForm';
 import StrategicForm from './forms/StrategicForm';
+import AboutUsForm from './forms/AboutUsForm';
 import PartnershipPageForm from './forms/PartnershipPageForm';
 import SiteCopyForm from './forms/SiteCopyForm';
 
@@ -43,6 +44,7 @@ export default function KindForm({ input, onChange, errors }: { input: ContentIn
     case 'cves': return <CveForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'compliance': return <ComplianceForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'strategic-readiness': return <StrategicForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
+    case 'about-us': return <AboutUsForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'partnership-pages': return <PartnershipPageForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
     case 'site-copy': return <SiteCopyForm value={input.data} errors={errors} onChange={(data) => onChange({ ...input, data })} />;
   }

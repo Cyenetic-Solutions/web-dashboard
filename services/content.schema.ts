@@ -27,7 +27,7 @@ export const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercas
 export const kinds = [
   'services', 'posts', 'case-studies', 'reports', 'team',
   'cyber-news', 'handbooks', 'whitepapers', 'webinars', 'methodology',
-  'partnerships', 'careers', 'testimonials', 'industries', 'cves', 'compliance', 'strategic-readiness', 'partnership-pages', 'site-copy',
+  'partnerships', 'careers', 'testimonials', 'industries', 'cves', 'compliance', 'strategic-readiness', 'about-us', 'partnership-pages', 'site-copy',
 ] as const;
 export const kindSchema = z.enum(kinds);
 /** Workflow states. `on_hold` and `approved` are editorial states that stay hidden from the public site like drafts. */
@@ -141,6 +141,7 @@ const caseStudyFields = z.object({
   company_quote: optional(500).default(''), company_overview: optional(2000).default(''),
   company_address: optional(200).default(''), company_size: z.enum(companySizes).nullable().default(null),
   test_types: list(short(60), 12),
+  scope_markdown: optional(100000).default(''),
   sub_services: list(short(100), 50),
   requirement_markdown: optional(100000).default(''),
   requirement_points: z.preprocess(
@@ -173,12 +174,19 @@ const caseStudy = caseStudyFields.superRefine((data, ctx) => {
   need(data.engagement_items.length > 0, 'engagement_items', 'Add at least one engagement item');
 });
 
+const aboutUsDoc = z.object({
+  title: short(160),
+  company_profile_url: z.preprocess(normalizeMediaUrl, optional(500)).default('https://pdfobject.com/pdf/sample.pdf'),
+}).strict();
+export const reportTypes = ['sample-audit-report', 'company-insight'] as const;
 const report = z.object({
-  title: text, description: text, category: text, is_gated: z.boolean(),
+  title: text, description: text, category: text,
+  report_type: z.enum(reportTypes).default('sample-audit-report'),
+  is_gated: z.boolean(),
   file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), cover_image: image,
 }).strict();
 const team = z.object({
-  title: short(120), designation: short(120), bio: text,
+  title: short(120), designation: short(120), address: optional(200).default(''), bio: text,
   image_url: imageUrl.nullable(), image_alt: optional(200).default(''), linkedin_url: https.nullable(),
   show_on_site: z.boolean().default(true),
   sort_order: z.number().int().nonnegative(),
@@ -227,6 +235,7 @@ const documentSchema = (caseStudyData: typeof caseStudyFields) => z.discriminate
   z.object({ ...base, kind: z.literal('cves'), data: cveDoc }).strict(),
   z.object({ ...base, kind: z.literal('compliance'), data: complianceDoc }).strict(),
   z.object({ ...base, kind: z.literal('strategic-readiness'), data: strategicDoc }).strict(),
+  z.object({ ...base, kind: z.literal('about-us'), data: aboutUsDoc }).strict(),
   z.object({ ...base, kind: z.literal('partnership-pages'), data: z.object({ title: short(160), content_json: partnershipPageJson }).strict() }).strict(),
   z.object({ ...base, kind: z.literal('site-copy'), data: z.object({ title: short(160), content_json: siteCopyJson }).strict() }).strict(),
 ]).refine((item) => item.kind !== 'services' || item.slug === item.data.slug, 'Domain slug must match record slug');

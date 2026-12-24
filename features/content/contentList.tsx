@@ -32,6 +32,7 @@ export function searchText(r: ContentRecord) {
     case 'cves': parts.push(r.data.cve_id, r.data.severity, r.data.affected_system, r.data.cvss_score); break;
     case 'compliance': parts.push(r.data.framework_label, r.data.hero_title, r.data.hero_subtitle); break;
     case 'strategic-readiness': parts.push(r.data.hero_title, r.data.hero_subtitle, r.data.cost_title); break;
+    case 'about-us': parts.push(r.data.company_profile_url); break;
     case 'partnership-pages': parts.push(r.data.content_json); break;
     case 'site-copy': parts.push(r.data.content_json); break;
   }
@@ -65,6 +66,7 @@ function subtitle(r: ContentRecord) {
     case 'cves': return [r.data.cve_id, `${r.data.severity} (${r.data.cvss_score})`, r.data.affected_system].filter(Boolean).join(' · ');
     case 'compliance': return [r.data.framework_label, r.data.hero_title].filter(Boolean).join(' · ');
     case 'strategic-readiness': return r.data.hero_subtitle;
+    case 'about-us': return r.data.company_profile_url ? 'Company profile PDF attached' : 'No PDF attached';
     case 'partnership-pages': return 'Editable public page configuration';
     case 'site-copy': return 'Shared page and component copy bundle';
     default: return '';

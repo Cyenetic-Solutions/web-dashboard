@@ -83,7 +83,7 @@ test('case studies collect company details, requirement points, engagement, peop
   await page.getByRole('textbox', { name: 'Company overview', exact: true }).fill('Regional digital bank with 2M customers.');
   await page.getByRole('textbox', { name: 'Address', exact: true }).fill('Dhaka, Bangladesh');
   await page.getByLabel('Company size').selectOption('201-1000');
-  await page.getByLabel('Test type').fill('Web Application'); await page.keyboard.press('Enter');
+  await page.getByRole('textbox', { name: 'Scope description' }).fill('Web App Pentest, Android Security Assessment, API Penetration Testing');
   await page.getByRole('textbox', { name: 'Company requirement' }).fill('Independent assurance before launch.');
   await page.getByRole('textbox', { name: 'Point 1', exact: true }).fill('Validating the security posture of their web & Android applications');
   await page.getByRole('button', { name: '+ Web Application Pentesting' }).click();
@@ -93,7 +93,7 @@ test('case studies collect company details, requirement points, engagement, peop
   await page.getByRole('textbox', { name: 'Role', exact: true }).fill('CISO');
   await page.getByRole('button', { name: 'Save record' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved version 1 · Draft');
-  expect(puts[0].data).toMatchObject({ company_size: '201-1000', test_types: ['Web Application'], engagement_items: [{ title: 'Web Application Pentesting' }],
+  expect(puts[0].data).toMatchObject({ company_size: '201-1000', scope_markdown: 'Web App Pentest, Android Security Assessment, API Penetration Testing', engagement_items: [{ title: 'Web Application Pentesting' }],
     testimonials: [{ name: 'A. Rahman', designation: 'CISO' }] });
   expect(await noOverflow(page)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('case-study-editor.png'), fullPage: true });
