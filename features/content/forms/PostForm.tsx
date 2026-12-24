@@ -8,7 +8,20 @@ import type { FormProps } from './types';
 const categories = ['Research', 'Advisory', 'Writeup', 'Guide', 'News', 'Case notes', 'Architecture Standard', 'Operational Protocol', 'Testing Framework'];
 
 /** Blog post: title, subtitle, cover, publish date, Markdown body with inline images, category, tags, author, featured flag and SEO. */
-export default function PostForm({ value, onChange, errors, showSchedule = false, showPdf = false }: FormProps<'posts'> & { showSchedule?: boolean; showPdf?: boolean }) {
+export default function PostForm({
+  value,
+  onChange,
+  errors,
+  showSchedule = false,
+  showPdf = false,
+  showDescription = true,
+  showSeo = true,
+}: FormProps<'posts'> & {
+  showSchedule?: boolean;
+  showPdf?: boolean;
+  showDescription?: boolean;
+  showSeo?: boolean;
+}) {
   const set = (patch: Partial<typeof value>) => onChange({ ...value, ...patch });
   const inlineImage = useImageUpload('blog-cover');
   const uploadPdf = usePdfUpload();
@@ -23,8 +36,10 @@ export default function PostForm({ value, onChange, errors, showSchedule = false
       hint="Shown under the title and on blog cards." />
     <ImageField label="Cover image" purpose="blog-cover" prefix="cover_image" errors={errors} value={value.cover_image} onChange={(cover_image) => set({ cover_image })}
       hint="JPG, PNG or WebP, up to 5 MB. 1200×630 or larger works best." />
-    <MarkdownEditor label="Description" required rows={20} value={value.content_markdown} onChange={(content_markdown) => set({ content_markdown })}
-      error={errors.content_markdown} onImage={inlineImage} onDocument={inlineDocument} hint="Markdown. Paste or drop images or PDFs to add them inline" />
+    {showDescription && (
+      <MarkdownEditor label="Description" required rows={20} value={value.content_markdown} onChange={(content_markdown) => set({ content_markdown })}
+        error={errors.content_markdown} onImage={inlineImage} onDocument={inlineDocument} hint="Markdown. Paste or drop images or PDFs to add them inline" />
+    )}
     <div className="grid gap-5 sm:grid-cols-2">
       <Input label="Category" required list="post-categories" maxLength={60} value={value.category} onChange={(e) => set({ category: e.target.value })} error={errors.category}
         hint="Pick one or type a new category." />
@@ -65,16 +80,18 @@ export default function PostForm({ value, onChange, errors, showSchedule = false
       <TagInput label="Tags" max={10} value={value.tags} onChange={(tags) => set({ tags: tags.map((t) => t.toLowerCase()) })} hint="Up to 10. Press Enter or comma to add." />
       {errors.tags && <p className="mt-1 text-xs text-danger">{errors.tags}</p>}
     </div>
-    <fieldset className="min-w-0 space-y-4 border border-line p-4">
-      <legend className="px-1 text-sm font-medium">Search & social</legend>
-      <Input label="Meta title" maxLength={70} value={value.seo_title} onChange={(e) => set({ seo_title: e.target.value })} error={errors.seo_title}
-        hint={`${value.seo_title.length} / 70. Leave blank to use the title.`} />
-      <Textarea label="Meta description" rows={2} maxLength={160} value={value.seo_description} onChange={(e) => set({ seo_description: e.target.value })} error={errors.seo_description}
-        hint="Leave blank to use the subtitle." />
-      <div aria-label="Search result preview" className="border border-line bg-surface-2 p-3 text-sm">
-        <p className="truncate text-info">{value.seo_title || value.title}</p>
-        <p className="line-clamp-2 text-xs text-muted">{value.seo_description || value.summary}</p>
-      </div>
-    </fieldset>
+    {showSeo && (
+      <fieldset className="min-w-0 space-y-4 border border-line p-4">
+        <legend className="px-1 text-sm font-medium">Search & social</legend>
+        <Input label="Meta title" maxLength={70} value={value.seo_title} onChange={(e) => set({ seo_title: e.target.value })} error={errors.seo_title}
+          hint={`${value.seo_title.length} / 70. Leave blank to use the title.`} />
+        <Textarea label="Meta description" rows={2} maxLength={160} value={value.seo_description} onChange={(e) => set({ seo_description: e.target.value })} error={errors.seo_description}
+          hint="Leave blank to use the subtitle." />
+        <div aria-label="Search result preview" className="border border-line bg-surface-2 p-3 text-sm">
+          <p className="truncate text-info">{value.seo_title || value.title}</p>
+          <p className="line-clamp-2 text-xs text-muted">{value.seo_description || value.summary}</p>
+        </div>
+      </fieldset>
+    )}
   </div>;
 }
