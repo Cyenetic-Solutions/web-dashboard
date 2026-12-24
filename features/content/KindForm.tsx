@@ -32,6 +32,7 @@ export default function KindForm({ input, onChange, errors }: { input: ContentIn
           showPdf={input.kind === 'handbooks' || input.kind === 'whitepapers' || input.kind === 'methodology'}
           showDescription={input.kind !== 'handbooks'}
           showSeo={input.kind !== 'handbooks'}
+          showCategory={input.kind !== 'handbooks'}
           onChange={(data) => onChange({ ...input, data })}
         />
       );

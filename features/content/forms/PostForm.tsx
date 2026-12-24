@@ -16,11 +16,13 @@ export default function PostForm({
   showPdf = false,
   showDescription = true,
   showSeo = true,
+  showCategory = true,
 }: FormProps<'posts'> & {
   showSchedule?: boolean;
   showPdf?: boolean;
   showDescription?: boolean;
   showSeo?: boolean;
+  showCategory?: boolean;
 }) {
   const set = (patch: Partial<typeof value>) => onChange({ ...value, ...patch });
   const inlineImage = useImageUpload('blog-cover');
@@ -41,9 +43,13 @@ export default function PostForm({
         error={errors.content_markdown} onImage={inlineImage} onDocument={inlineDocument} hint="Markdown. Paste or drop images or PDFs to add them inline" />
     )}
     <div className="grid gap-5 sm:grid-cols-2">
-      <Input label="Category" required list="post-categories" maxLength={60} value={value.category} onChange={(e) => set({ category: e.target.value })} error={errors.category}
-        hint="Pick one or type a new category." />
-      <datalist id="post-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+      {showCategory && (
+        <>
+          <Input label="Category" required list="post-categories" maxLength={60} value={value.category} onChange={(e) => set({ category: e.target.value })} error={errors.category}
+            hint="Pick one or type a new category." />
+          <datalist id="post-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+        </>
+      )}
       <Input label="Publish date" type="date" value={value.publish_date ?? ''} onChange={(e) => set({ publish_date: e.target.value || null })} error={errors.publish_date}
         hint="Date shown on the article." />
       <Input label="Author" maxLength={120} value={value.author} onChange={(e) => set({ author: e.target.value })} error={errors.author} hint="Name shown in the byline." />
