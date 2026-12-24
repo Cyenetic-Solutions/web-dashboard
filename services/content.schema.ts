@@ -174,36 +174,25 @@ const caseStudy = caseStudyFields.superRefine((data, ctx) => {
   need(data.engagement_items.length > 0, 'engagement_items', 'Add at least one engagement item');
 });
 
-const aboutUsDoc = z.object({
-  title: short(160),
-  company_profile_url: z.preprocess(normalizeMediaUrl, optional(500)).default('https://pdfobject.com/pdf/sample.pdf'),
-}).strict();
+const aboutUsDoc = z.object({ title: short(160), company_profile_url: z.preprocess(normalizeMediaUrl, optional(500)).default('https://pdfobject.com/pdf/sample.pdf') }).strict();
 export const reportTypes = ['sample-audit-report', 'company-insight'] as const;
 const report = z.object({
   title: text, description: text, category: text,
-  report_type: z.enum(reportTypes).default('sample-audit-report'),
-  is_gated: z.boolean(),
+  report_type: z.enum(reportTypes).default('sample-audit-report'), is_gated: z.boolean(),
   file_url: z.preprocess(normalizeMediaUrl, optional(500)).default(''), cover_image: image,
 }).strict();
 const team = z.object({
   title: short(120), designation: short(120), address: optional(200).default(''), bio: text,
   image_url: imageUrl.nullable(), image_alt: optional(200).default(''), linkedin_url: https.nullable(),
-  show_on_site: z.boolean().default(true),
-  sort_order: z.number().int().nonnegative(),
+  show_on_site: z.boolean().default(true), sort_order: z.number().int().nonnegative(),
 }).strict();
 const partnership = z.object({
-  title: short(160),
-  tag: short(300),
-  summary: text,
+  title: short(160), tag: short(300), summary: text,
   sort_order: z.number().int().nonnegative().default(0),
 }).strict();
 const career = z.object({
-  title: short(160),
-  employment_type: short(80),
-  location: optional(120).default('Remote'),
-  summary: text,
-  requirements: text,
-  sort_order: z.number().int().nonnegative().default(0),
+  title: short(160), employment_type: short(80), location: optional(120).default('Remote'),
+  summary: text, requirements: text, sort_order: z.number().int().nonnegative().default(0),
 }).strict();
 const testimonialDoc = z.object({
   title: short(160),
