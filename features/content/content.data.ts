@@ -10,8 +10,8 @@ export function newDocument(kind: ContentKind): ContentInput {
       category: 'Research', tags: [], author: '', is_featured: false, seo_title: '', seo_description: '', file_url: '', video_url: '' } };
     case 'case-studies': return { ...base, kind, data: { title: 'New case study', tagline: '', cover_image: null, client_display_name: 'Approved moniker', is_anonymized: true, sector: '',
       company_quote: '', company_overview: '', company_address: '', company_size: null, test_types: [], scope_markdown: '', sub_services: [], requirement_markdown: '',
-      requirement_points: [''], engagement_items: [],
-      solution_markdown: '', tracks: [], clean_scans_markdown: '', scan_comparisons: [],
+      requirement_points: [], engagement_items: [],
+      solution_type: 'Grey-Box Pentest', solution_markdown: '', tracks: [], clean_scans_markdown: '', scan_comparisons: [],
       findings_summary: '', key_findings: [],
       category_metrics: [
         { category: 'Access Control', count: 2, color: '#2563EB' },

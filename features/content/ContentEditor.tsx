@@ -105,7 +105,7 @@ export default function ContentEditor({ initial, canPublish, onSave, onClose, up
               </div>
             ) : (
               <Select
-                label="Sector"
+                label="Industries"
                 value={input.data.sector}
                 onChange={(e) => {
                   if (e.target.value === '__new__') {

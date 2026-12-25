@@ -149,6 +149,7 @@ const caseStudyFields = z.object({
     list(short(300), 10),
   ),
   engagement_items: list(engagementItemSchema, 10),
+  solution_type: z.enum(['Black-Box Pentest', 'White-Box Pentest', 'Grey-Box Pentest']).default('Grey-Box Pentest'),
   solution_markdown: optional(100000).default(''),
   tracks: list(trackSchema, 10).default([]),
   clean_scans_markdown: optional(100000).default(''),
@@ -170,8 +171,6 @@ const caseStudy = caseStudyFields.superRefine((data, ctx) => {
   need(data.tagline.length > 0, 'tagline', 'Required');
   need(data.company_overview.length > 0, 'company_overview', 'Required');
   need(data.requirement_markdown.length > 0, 'requirement_markdown', 'Required');
-  need(data.requirement_points.length > 0, 'requirement_points', 'Add at least one requirement point');
-  need(data.engagement_items.length > 0, 'engagement_items', 'Add at least one engagement item');
 });
 
 const aboutUsDoc = z.object({ title: short(160), company_profile_url: z.preprocess(normalizeMediaUrl, optional(500)).default('https://pdfobject.com/pdf/sample.pdf') }).strict();

@@ -31,8 +31,8 @@ export interface UploadedDocument { url: string; title: string }
  * Markdown writing surface with a formatting toolbar, keyboard shortcuts (Ctrl/⌘ B, I, K), table insert & Word paste,
  * image & PDF document insert by upload, paste or drop, Write/Preview modes and word count. Stores plain Markdown.
  */
-export default function MarkdownEditor({ label, value, onChange, error, hint, required, rows = 18, onImage, onDocument }: {
-  label: string; value: string; onChange: (value: string) => void; error?: string; hint?: string; required?: boolean; rows?: number;
+export default function MarkdownEditor({ label, ariaLabel, value, onChange, error, hint, required, rows = 18, onImage, onDocument }: {
+  label: string; ariaLabel?: string; value: string; onChange: (value: string) => void; error?: string; hint?: string; required?: boolean; rows?: number;
   onImage?: (file: File) => Promise<UploadedImage>;
   onDocument?: (file: File) => Promise<UploadedDocument>;
 }) {
@@ -199,7 +199,7 @@ export default function MarkdownEditor({ label, value, onChange, error, hint, re
       <div role="tablist" aria-label={`${label} mode`} className="flex border border-line-strong">{tab('write', 'Write')}{tab('preview', 'Preview')}</div>
     </div>
     {mode === 'write'
-      ? <textarea ref={area} id={id} aria-describedby={d} aria-invalid={!!error || undefined} rows={rows} spellCheck value={value}
+      ? <textarea ref={area} id={id} aria-label={ariaLabel} aria-describedby={d} aria-invalid={!!error || undefined} rows={rows} spellCheck value={value}
         onChange={(e) => { const next = e.target.value; commit(next, e.target.selectionStart, e.target.selectionEnd, next.length < value.length ? 'delete' : 'type'); }}
         onKeyDown={key} onPaste={paste} onDrop={drop} className={`${controlClass} border-0 font-mono text-[13px] leading-6`} />
       : <div id={id} tabIndex={0} aria-label={`${label} preview`} className="min-h-64 bg-surface p-5">{value.trim() ? <Markdown source={value} /> : <p className="text-sm text-subtle">Nothing to preview yet.</p>}</div>}

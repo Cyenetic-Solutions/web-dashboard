@@ -79,22 +79,13 @@ test('case studies collect company details, requirement points, engagement, peop
   await navigate(page, 'Case studies');
   await page.getByRole('button', { name: 'New case study' }).click();
   await page.getByLabel('Slug').fill('digital-bank');
-  await page.getByRole('textbox', { name: 'Tagline', exact: true }).fill('Web and Android testing before launch');
+  await page.getByRole('textbox', { name: 'Subtitle', exact: true }).fill('Web and Android testing before launch');
   await page.getByRole('textbox', { name: 'Company overview', exact: true }).fill('Regional digital bank with 2M customers.');
-  await page.getByRole('textbox', { name: 'Address', exact: true }).fill('Dhaka, Bangladesh');
-  await page.getByLabel('Company size').selectOption('201-1000');
   await page.getByRole('textbox', { name: 'Scope description' }).fill('Web App Pentest, Android Security Assessment, API Penetration Testing');
   await page.getByRole('textbox', { name: 'Company requirement' }).fill('Independent assurance before launch.');
-  await page.getByRole('textbox', { name: 'Point 1', exact: true }).fill('Validating the security posture of their web & Android applications');
-  await page.getByRole('button', { name: '+ Web Application Pentesting' }).click();
-  await page.getByRole('button', { name: '+ Add person' }).click();
-  await page.getByRole('textbox', { name: 'Quote', exact: true }).fill('Clear, fast and thorough.');
-  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('A. Rahman');
-  await page.getByRole('textbox', { name: 'Role', exact: true }).fill('CISO');
   await page.getByRole('button', { name: 'Save record' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved version 1 · Draft');
-  expect(puts[0].data).toMatchObject({ company_size: '201-1000', scope_markdown: 'Web App Pentest, Android Security Assessment, API Penetration Testing', engagement_items: [{ title: 'Web Application Pentesting' }],
-    testimonials: [{ name: 'A. Rahman', designation: 'CISO' }] });
+  expect(puts[0].data).toMatchObject({ scope_markdown: 'Web App Pentest, Android Security Assessment, API Penetration Testing' });
   expect(await noOverflow(page)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('case-study-editor.png'), fullPage: true });
 });

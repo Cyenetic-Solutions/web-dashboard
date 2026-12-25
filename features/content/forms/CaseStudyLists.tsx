@@ -1,6 +1,7 @@
 import Button from '@/components/ui/Button';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { TagInput } from '@/components/ui/Inputs';
+import MarkdownEditor from '@/components/ui/MarkdownEditor';
 import Repeater from '@/components/ui/Repeater';
 import type { DataOf } from './types';
 
@@ -26,9 +27,9 @@ export function CaseStudyEngagement({ value, set, errors }: PartProps) {
   return <div className="space-y-4">
     <Repeater legend="Engagement items" items={items} onChange={(engagement_items) => set({ engagement_items })} max={10}
       create={() => ({ title: '', description: '' })} addLabel="Add engagement item" error={errors.engagement_items} itemLabel={(item, i) => item.title || `Item ${i + 1}`}
-      render={(item, update, i) => <div className="grid gap-4 sm:grid-cols-2">
+      render={(item, update, i) => <div className="space-y-4">
         <Input label="Service" required maxLength={120} value={item.title} onChange={(e) => update({ ...item, title: e.target.value })} error={errors[`engagement_items.${i}.title`]} />
-        <Input label="Short description" maxLength={300} value={item.description} onChange={(e) => update({ ...item, description: e.target.value })} error={errors[`engagement_items.${i}.description`]} />
+        <MarkdownEditor label="Short description" rows={4} value={item.description} onChange={(description) => update({ ...item, description })} error={errors[`engagement_items.${i}.description`]} />
       </div>} />
     {suggestions.length > 0 && items.length < 10 && <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs text-muted">Quick add:</span>

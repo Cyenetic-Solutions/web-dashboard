@@ -15,11 +15,11 @@ describe('case study contract', () => {
   it('accepts a complete case study', () => {
     expect(contentInput.safeParse(caseStudy(complete)).success).toBe(true);
   });
-  it('requires tagline, overview, requirement text, at least one point and one engagement item', () => {
-    const result = contentInput.safeParse(caseStudy({ ...complete, tagline: '', company_overview: '', requirement_markdown: '', requirement_points: [], engagement_items: [] }));
+  it('requires tagline, overview and requirement text', () => {
+    const result = contentInput.safeParse(caseStudy({ ...complete, tagline: '', company_overview: '', requirement_markdown: '' }));
     expect(result.success).toBe(false);
     const paths = result.error?.issues.map((i) => i.path.join('.'));
-    expect(paths).toEqual(expect.arrayContaining(['data.tagline', 'data.company_overview', 'data.requirement_markdown', 'data.requirement_points', 'data.engagement_items']));
+    expect(paths).toEqual(expect.arrayContaining(['data.tagline', 'data.company_overview', 'data.requirement_markdown']));
   });
   it('caps people and reviews at four and only accepts https review links', () => {
     const person = { quote: 'Thorough work.', name: 'A. Rahman', designation: 'CISO', company: '', photo: null };
