@@ -80,7 +80,7 @@ test('case studies collect company details, requirement points, engagement, peop
   await page.getByRole('button', { name: 'New case study' }).click();
   await page.getByLabel('Slug').fill('digital-bank');
   await page.getByRole('textbox', { name: 'Subtitle', exact: true }).fill('Web and Android testing before launch');
-  await page.getByRole('textbox', { name: 'Company overview', exact: true }).fill('Regional digital bank with 2M customers.');
+  await page.getByRole('textbox', { name: 'Company Overview', exact: true }).fill('Regional digital bank with 2M customers.');
   await page.getByRole('textbox', { name: 'Scope description' }).fill('Web App Pentest, Android Security Assessment, API Penetration Testing');
   await page.getByRole('textbox', { name: 'Company requirement' }).fill('Independent assurance before launch.');
   await page.getByRole('button', { name: 'Save record' }).click();
